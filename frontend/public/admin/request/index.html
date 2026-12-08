@@ -181,6 +181,56 @@
         font-size: 14px;
         margin-top: 24px;
       }
+      /* "Working on it" lines that slide up while a draft is written. */
+      .quip {
+        position: relative;
+        height: 1.6em;
+        margin-top: 18px;
+        overflow: hidden;
+        color: var(--moss);
+        font-weight: 600;
+      }
+      .quip span {
+        position: absolute;
+        left: 0;
+        right: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        animation: quip-in 0.5s ease-out both;
+      }
+      .quip span.out {
+        animation: quip-out 0.5s ease-in both;
+      }
+      @keyframes quip-in {
+        from {
+          transform: translateY(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      @keyframes quip-out {
+        from {
+          transform: translateY(0);
+          opacity: 1;
+        }
+        to {
+          transform: translateY(-100%);
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .quip span,
+        .quip span.out {
+          animation: none;
+        }
+        .quip span.out {
+          display: none;
+        }
+      }
       [hidden] {
         display: none !important;
       }
@@ -231,6 +281,7 @@
             </div>
           </div>
           <p id="run-topic" class="topic" hidden></p>
+          <div id="quip" class="quip" aria-live="polite" hidden></div>
           <div id="run-actions" class="actions" hidden></div>
           <p id="run-detail" class="detail" hidden></p>
         </div>
@@ -394,6 +445,81 @@
           });
         }
 
+        // ---- "Working on it" lines ---------------------------------------------
+
+        // Shown one at a time, in random order, while a draft is being written.
+        // Light legal humor for an audience of one lawyer; nothing here is
+        // shown to the public.
+        var QUIPS = [
+          "Reviewing the relevant case law…",
+          "Shepardizing the citations…",
+          "Billing in six-minute increments…",
+          "Reading the fine print. And the finer print.",
+          "Consulting the Kentucky Revised Statutes…",
+          "Checking the statute of limitations…",
+          "Drafting, redrafting, re-redrafting…",
+          "Objection! Overruled. Continuing…",
+          "Approaching the bench…",
+          "Taking it under advisement…",
+          "Removing every em dash, as instructed…",
+          "Adding “hereinafter” and then deleting it…",
+          "Distinguishing unfavorable precedent…",
+          "Citing sources. Real ones.",
+          "Arguing in the alternative…",
+          "Waiving the reading of the minutes…",
+          "Resisting the urge to write “pursuant to”…",
+          "Turning legalese into English…",
+          "Preparing a memo nobody asked for…",
+          "Asking for a brief extension (just kidding)…",
+          "Reserving all rights…",
+          "Checking with opposing counsel. They said no.",
+          "Weighing the totality of the circumstances…",
+          "Asking what a reasonable person would do…",
+          "Reading the dissent, too…",
+          "Finding the one footnote that matters…",
+          "Keeping it under 1,100 words. Probably.",
+          "Moving to strike that last paragraph…",
+          "Stipulating to the facts…",
+          "Getting this to the supervising attorney…",
+        ];
+        var quipTimer = null;
+        var quipOrder = [];
+
+        function nextQuip() {
+          if (!quipOrder.length) {
+            quipOrder = QUIPS.slice();
+            for (var i = quipOrder.length - 1; i > 0; i--) {
+              var j = Math.floor(Math.random() * (i + 1));
+              var t = quipOrder[i];
+              quipOrder[i] = quipOrder[j];
+              quipOrder[j] = t;
+            }
+          }
+          var box = $("quip");
+          var old = box.querySelector("span:not(.out)");
+          if (old) {
+            old.className = "out";
+            setTimeout(function () {
+              if (old.parentNode) old.parentNode.removeChild(old);
+            }, 600);
+          }
+          var line = document.createElement("span");
+          line.textContent = quipOrder.pop();
+          box.appendChild(line);
+        }
+
+        function quips(on) {
+          $("quip").hidden = !on;
+          if (on && !quipTimer) {
+            nextQuip();
+            quipTimer = setInterval(nextQuip, 3200);
+          } else if (!on && quipTimer) {
+            clearInterval(quipTimer);
+            quipTimer = null;
+            $("quip").innerHTML = "";
+          }
+        }
+
         // ---- Showing a run ----------------------------------------------------
 
         /** draft-posts.yml names each run "Draft: <topic>" (run-name), so any run's topic is known. */
@@ -407,6 +533,7 @@
           opts = opts || {};
           show("run");
           $("spinner").hidden = !opts.working;
+          quips(!!opts.working);
           $("run-title").textContent = title;
           $("run-title").className = opts.error ? "error" : "";
           $("run-text").textContent = text;
