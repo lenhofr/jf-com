@@ -80,7 +80,7 @@ sequenceDiagram
   participant Model as Bedrock model
   participant Web as Bing + web pages
 
-  Cron->>WF: Monday 13:00 UTC, or workflow_dispatch (optional topic)
+  Cron->>WF: Monday 05:17 UTC, or workflow_dispatch (optional topic)
   WF->>GH: count open PRs labelled ai-draft
   alt 5 or more open and no topic given
     WF-->>Cron: skip (notice in the run log)
@@ -109,7 +109,7 @@ sequenceDiagram
 
 What each step is for:
 
-- **Queue check.** If 5 or more AI drafts are already waiting
+- **Queue check.** If 10 or more AI drafts are already waiting
   (`MAX_OPEN_DRAFTS` in the workflow), nobody is reading them, so the scheduled
   run skips instead of piling up more. A manual run with a topic always goes
   ahead.
@@ -273,7 +273,10 @@ nothing for the build to warn about.
 
 ## Running it and changing it
 
-**Schedule.** Mondays at 13:00 UTC (8am Eastern in winter, 9am in summer).
+**Schedule.** Mondays at 05:17 UTC (12:17am Eastern in winter, 1:17am in
+summer). GitHub often starts scheduled runs hours late (the 13:00 UTC slot used
+to fire between 00:40 and 04:00 UTC the next day), so the early slot gets the
+draft into the queue by Monday morning.
 
 **Run it now:**
 
@@ -292,8 +295,8 @@ starting a third while one is waiting cancels the waiting one.
 
 | Setting                 | Where                                                  | Now                                        |
 | ----------------------- | ------------------------------------------------------ | ------------------------------------------ |
-| Schedule                | `cron` in `draft-posts.yml`                            | Mondays 13:00 UTC                          |
-| Open-draft limit        | `MAX_OPEN_DRAFTS` in `draft-posts.yml`                 | 5                                          |
+| Schedule                | `cron` in `draft-posts.yml`                            | Mondays 05:17 UTC                          |
+| Open-draft limit        | `MAX_OPEN_DRAFTS` in `draft-posts.yml`                 | 10                                         |
 | Model                   | Repository variable `DRAFT_MODEL_ID`                   | unset, so `us.anthropic.claude-sonnet-4-6` |
 | Profile actually called | Repository variable `DRAFT_INFERENCE_PROFILE_ARN`      | the `jf-com-drafts` application profile    |
 | Research budget, turns  | `MAX_RESEARCH_CALLS`, `MAX_TURNS` in the script        | 16, 24                                     |

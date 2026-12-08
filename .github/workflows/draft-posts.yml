@@ -29,8 +29,10 @@ name: draft-posts
 
 on:
   schedule:
-    # Mondays 13:00 UTC (8 or 9am Eastern).
-    - cron: "0 13 * * 1"
+    # Mondays 05:17 UTC (12:17 or 1:17am Eastern). GitHub starts scheduled runs
+    # late, often by hours, and least so off the top of the hour; this early
+    # slot gets the draft into the queue by Monday morning.
+    - cron: "17 5 * * 1"
   workflow_dispatch:
     inputs:
       topic:
@@ -46,7 +48,7 @@ concurrency:
 
 env:
   # Unreviewed drafts beyond this mean nobody is reading them; stop adding more.
-  MAX_OPEN_DRAFTS: 5
+  MAX_OPEN_DRAFTS: 10
 
 jobs:
   draft:
