@@ -29,8 +29,9 @@ below fails and widening the scope is not wanted.
 - The page reads the token from `localStorage` on the same origin, as Decap
   does. It never sends the token anywhere but `api.github.com`.
 - **Scope check (first task).** GitHub documents `repo` for classic OAuth
-  tokens on the dispatch endpoint; whether `public_repo` is enough for a public
-  repo must be tested.
+  tokens on the dispatch endpoint. Tested on 2026-12-08: a Decap-issued
+  `public_repo` token starts the workflow on this public repo, so the broker
+  keeps its narrower scope.
   - If it isn't, change `oauth_scope` in `lenhofr/cms-oauth` to `repo`, which
     also reaches every private repo the editor can see. The safer alternative
     is option B.
