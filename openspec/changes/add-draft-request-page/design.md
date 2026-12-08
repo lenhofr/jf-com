@@ -40,10 +40,10 @@ below fails and widening the scope is not wanted.
   can't start drafts".
 
 ### Following the run
-- GitHub's dispatch response may not include the run. In that case the page
-  finds it as the newest `workflow_dispatch` run of `draft-posts.yml` by the
-  signed-in user, created after the request (`GET .../actions/runs`). It polls
-  every 10 seconds.
+- The dispatch response doesn't identify the run, so the page finds it as the
+  newest `workflow_dispatch` run of `draft-posts.yml` by the signed-in user,
+  created after the request (`GET .../actions/runs`). It polls every 10
+  seconds.
 - **Result.** When the run succeeds, the page finds the PR from the run's
   notice annotation ("Drafted “title” for review: URL"), via the check-run
   annotations API. If that fails, it falls back to the newest open `ai-draft`
@@ -70,9 +70,11 @@ below fails and widening the scope is not wanted.
   the Decap page: no build step, `noindex`. It uses the site's stylesheet the
   same way the Decap preview finds it. Vite copies it into `dist/` and it
   deploys with the site.
-- The Decap header link uses `CMS.registerAdditionalLink`, if Decap 3.16.3
-  supports it. Otherwise the page is linked from the Decap login screen's site
-  link area, or bookmarked.
+- Decap 3.16.3 has no `CMS.registerAdditionalLink`, so `/admin/index.html`
+  adds a fixed "Request a draft" button outside Decap's UI.
+- `draft-posts.yml` names each run `Draft: <topic>` (`run-name`). The page uses
+  that name to show the topic of a run started elsewhere, and the Actions list
+  shows it too.
 
 ## Risks
 - **Token in localStorage.** Already true for Decap. The new page adds no new

@@ -1,4 +1,6 @@
 name: draft-posts
+# Shown in the Actions list and read by /admin/request/ to show a run's topic.
+run-name: ${{ inputs.topic && format('Draft: {0}', inputs.topic) || 'Draft (agent picks the topic)' }}
 
 # Asks the blog-drafter agent for a post and leaves it in Decap's "In review"
 # column. Decap's editorial workflow reads its board straight from pull
