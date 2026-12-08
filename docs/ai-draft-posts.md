@@ -179,6 +179,15 @@ nothing for the build to warn about.
 summer). GitHub often starts scheduled runs hours late, so the early slot gets
 the draft into the queue by Monday morning.
 
+**Request a draft (Jesse):** in the CMS, press **Request a draft** (bottom
+right), or open `https://jesseforeman.com/admin/request/`. Type the topic and
+press **Draft it**. The page starts the workflow below with that topic, using
+the CMS sign-in, and shows progress. When the draft is ready, it links the
+draft in the CMS and its pull request (reviewer notes and sources). Only GitHub
+accounts with write access to the repo can start a run. While a run is going,
+the page shows it instead of the form, because GitHub would cancel a request
+queued behind another. Spec: OpenSpec change `add-draft-request-page`.
+
 **Run it now:**
 
 ```sh

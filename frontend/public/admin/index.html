@@ -223,5 +223,33 @@
           });
       })();
     </script>
+
+    <!--
+      Link to /admin/request/, where an editor asks the AI drafter for a post on
+      a topic. Decap 3.16.3 has no API for adding header links, so this sits
+      outside Decap's UI as a fixed button.
+    -->
+    <a
+      href="/admin/request/"
+      style="
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 1000;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: #1f3b2d;
+        color: #fff;
+        font:
+          600 14px/1 -apple-system,
+          BlinkMacSystemFont,
+          &quot;Segoe UI&quot;,
+          Roboto,
+          sans-serif;
+        text-decoration: none;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      "
+      >Request a draft</a
+    >
   </body>
 </html>
