@@ -397,8 +397,8 @@
           ).then(function (r) {
             var run = r.data.workflow_runs[0];
             if (run) return run;
-            if (attempt >= 12) throw new Error("the run did not appear on GitHub");
-            return wait(5000).then(function () {
+            if (attempt >= 30) throw new Error("the run did not appear on GitHub");
+            return wait(2000).then(function () {
               return findDispatchedRun(login, since, attempt + 1);
             });
           });
@@ -522,6 +522,10 @@
 
         // ---- Showing a run ----------------------------------------------------
 
+        var WORKING_TITLE = "Researching and writing…";
+        var WORKING_TEXT =
+          "This takes one to three minutes. You can leave this page; the draft will appear in the CMS under In review.";
+
         /** draft-posts.yml names each run "Draft: <topic>" (run-name), so any run's topic is known. */
         function runTopic(run) {
           if (run._topic) return run._topic;
@@ -565,16 +569,11 @@
 
         function follow(run) {
           if (run.status !== "completed") {
+            // One screen from click to result: a queued run looks the same as
+            // a running one, only polled sooner so the wait stays short.
             var queued = run.status !== "in_progress";
-            renderRun(
-              run,
-              queued ? "Starting…" : "Researching and writing…",
-              queued
-                ? "GitHub is starting the run. This usually takes a few seconds."
-                : "This takes one to three minutes. You can leave this page; the draft will appear in the CMS under In review.",
-              { working: true },
-            );
-            return wait(POLL_MS)
+            renderRun(run, WORKING_TITLE, WORKING_TEXT, { working: true });
+            return wait(queued ? 3000 : POLL_MS)
               .then(function () {
                 return gh("/repos/" + REPO + "/actions/runs/" + run.id);
               })
@@ -655,6 +654,9 @@
           }
           formError("");
           $("submit").disabled = true;
+          // Show the working screen now. Starting the run takes several GitHub
+          // calls, and GitHub can take up to a minute to list a new run.
+          renderRun({ _topic: topic }, WORKING_TITLE, WORKING_TEXT, { working: true });
 
           var since = new Date(Date.now() - 60000).toISOString().replace(/\.\d+Z$/, "Z");
           var login;
@@ -685,6 +687,8 @@
             .catch(function (err) {
               $("submit").disabled = false;
               if (err.status === 401) return fail(err);
+              show("form");
+              quips(false);
               if (err.status === 403 || err.status === 404) {
                 formError(
                   "Your GitHub account can't start drafts. Ask Rob to check its access. (" +
