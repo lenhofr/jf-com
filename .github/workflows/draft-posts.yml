@@ -1,31 +1,25 @@
 name: draft-posts
 
-# Drafts a blog post with a model on Amazon Bedrock and leaves it in Decap's
-# "In review" column. Decap's editorial workflow reads its board straight from
-# pull requests: a cms/blog/<slug> branch plus a decap-cms/<status> label is an
-# entry. So this opens exactly that, and Jesse edits and publishes it in the CMS
-# as usual. Nothing here can publish: the post reaches the site only when the
-# PR merges.
+# Asks the blog-drafter agent for a post and leaves it in Decap's "In review"
+# column. Decap's editorial workflow reads its board straight from pull
+# requests: a cms/blog/<slug> branch plus a decap-cms/<status> label is an
+# entry. The agent opens exactly that, and Jesse edits and publishes it in the
+# CMS as usual. Nothing here can publish: the post reaches the site only when
+# the PR merges.
 #
-# Bedrock is called in AWS account 217354297026 through a Bedrock-only role,
-# with OIDC credentials (infra/drafts-bedrock), so there is no API key.
-# Setup:
-#   secret   AWS_DRAFTS_ROLE_ARN   infra/drafts-bedrock output drafts_role_arn
-#   secret   DRAFT_POSTS_TOKEN     fine-grained PAT on lenhofr/jf-com with
-#                                  Contents and Pull requests read/write.
-#     The default GITHUB_TOKEN can't be used: this repo doesn't allow Actions to
-#     open pull requests, and PRs it opens would not trigger deploy.yml, so the
-#     draft would skip the build check that validates posts.
-#   variable DRAFT_MODEL_ID        optional; Bedrock inference profile to use.
-#                                  Defaults to us.anthropic.claude-sonnet-4-6 and
-#                                  must be listed in infra/drafts-bedrock's
-#                                  bedrock_inference_profiles.
-#   variable DRAFT_INFERENCE_PROFILE_ARN
-#                                  infra/drafts-bedrock output
-#                                  drafts_inference_profile_arn. The application
-#                                  inference profile (tag app=jf-com-drafts) the
-#                                  script calls, for cost tracking. Must wrap
-#                                  the DRAFT_MODEL_ID model.
+# The agent is blog-drafter in lenhofr/agent-platform, running on Amazon
+# Bedrock AgentCore Runtime in AWS account 923988301699 (rjl-ai-dev). It
+# researches, writes, checks its own draft and opens the PR through the
+# agent-platform gateway. jf-com's persona, rules and PR format are in
+# agent-platform's clients/jf-com.yaml; categories and published posts are read
+# from this repo's main at run time. deploy.yml builds and validates the PR.
+#
+# Setup (no long-lived AWS keys):
+#   secret   AGENT_PLATFORM_ROLE_ARN    role agent-platform-client-jf-com; it can
+#                                       only invoke blog-drafter, only from main
+#                                       (agent-platform agents/blog-drafter/infra)
+#   variable BLOG_DRAFTER_RUNTIME_ARN   the agent's runtime ARN (same Terraform,
+#                                       output agent_runtime_arn)
 
 on:
   schedule:
@@ -42,6 +36,7 @@ on:
 permissions:
   id-token: write
   contents: read
+  pull-requests: read
 
 concurrency:
   group: draft-posts
@@ -54,86 +49,61 @@ jobs:
   draft:
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ secrets.DRAFT_POSTS_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
 
     steps:
-      - uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.DRAFT_POSTS_TOKEN }}
-
       - name: Check the review queue
         id: queue
         env:
           TOPIC: ${{ inputs.topic }}
         run: |
-          gh label create ai-draft --color d4c5f9 \
-            --description "Blog post drafted by draft-posts.yml" 2>/dev/null || true
           open=$(gh pr list --label ai-draft --state open --json number --jq length)
-          pending=$(gh pr list --state open --limit 100 --json headRefName \
-            --jq '[.[].headRefName | select(startswith("cms/blog/")) | sub("^cms/blog/"; "")] | join(" ")')
-          echo "pending=$pending" >> "$GITHUB_OUTPUT"
+          echo "$open AI drafts awaiting review (limit $MAX_OPEN_DRAFTS)."
           if [ "$open" -ge "$MAX_OPEN_DRAFTS" ] && [ -z "$TOPIC" ]; then
             echo "::notice::$open AI drafts are already awaiting review; skipping."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # Can call the listed Bedrock models and nothing else; see
-      # infra/drafts-bedrock/main.tf.
       - name: Configure AWS credentials (OIDC)
         if: steps.queue.outputs.skip != 'true'
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_DRAFTS_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AGENT_PLATFORM_ROLE_ARN }}
           aws-region: us-east-1
 
-      - uses: actions/setup-node@v4
-        if: steps.queue.outputs.skip != 'true'
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            automation/draft-posts/package-lock.json
-            frontend/package-lock.json
-
-      - name: Draft the post
-        if: steps.queue.outputs.skip != 'true'
-        id: draft
-        working-directory: automation/draft-posts
-        env:
-          DRAFT_MODEL_ID: ${{ vars.DRAFT_MODEL_ID }}
-          DRAFT_INFERENCE_PROFILE_ARN: ${{ vars.DRAFT_INFERENCE_PROFILE_ARN }}
-          DRAFT_TOPIC: ${{ inputs.topic }}
-          PENDING_SLUGS: ${{ steps.queue.outputs.pending }}
-          PR_BODY_PATH: ${{ runner.temp }}/pr-body.md
-        run: |
-          npm ci
-          npm run draft
-
-      # The same validation the deploy build runs, so a malformed draft fails
-      # here instead of landing in Jesse's queue with a red check.
-      - name: Validate against the site's post schema
-        if: steps.queue.outputs.skip != 'true'
-        working-directory: frontend
-        run: |
-          npm ci
-          npm run generate:posts
-
-      - name: Open the review pull request
+      # One call: the agent drafts, checks and opens the PR, then returns the
+      # result. A run takes one to two minutes.
+      - name: Ask blog-drafter for a post
         if: steps.queue.outputs.skip != 'true'
         env:
-          SLUG: ${{ steps.draft.outputs.slug }}
-          TITLE: ${{ steps.draft.outputs.title }}
+          TOPIC: ${{ inputs.topic }}
+          RUNTIME_ARN: ${{ vars.BLOG_DRAFTER_RUNTIME_ARN }}
         run: |
-          branch="cms/blog/$SLUG"
-          git config user.name "jf-com draft bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$branch"
-          git add "content/blog/$SLUG.md"
-          git commit -m "Create Blog post “$SLUG”" -m "AI-generated draft for review."
-          git push origin "$branch"
-          # Title matches what Decap gives its own PRs.
-          gh pr create --base main --head "$branch" \
-            --title "Create Blog post “$SLUG”" \
-            --body-file "$RUNNER_TEMP/pr-body.md" \
-            --label decap-cms/pending_review --label ai-draft
-          echo "::notice::Drafted “$TITLE” for review."
+          payload=$(jq -nc --arg topic "$TOPIC" \
+            '{client: "jf-com", open_pr: true} + (if $topic == "" then {} else {topic: $topic} end)')
+          aws bedrock-agentcore invoke-agent-runtime \
+            --agent-runtime-arn "$RUNTIME_ARN" \
+            --runtime-session-id "jf-com-draft-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$(uuidgen)" \
+            --payload "$payload" --cli-binary-format raw-in-base64-out \
+            --cli-read-timeout 900 \
+            "$RUNNER_TEMP/result.json" > /dev/null
+
+          status=$(jq -r '.status' "$RUNNER_TEMP/result.json")
+          jq -r '"Research: \(.stats.research)\nModels: \(.stats.models | join(", ")); \(.stats.seconds | floor)s; \(.stats.cost)"' \
+            "$RUNNER_TEMP/result.json" || true
+          if [ "$status" != "pr_opened" ]; then
+            echo "::error::blog-drafter returned $status: $(jq -r '.error // "no error message"' "$RUNNER_TEMP/result.json")"
+            jq -r '.research_log[]?' "$RUNNER_TEMP/result.json"
+            exit 1
+          fi
+
+          title=$(jq -r '.draft.title' "$RUNNER_TEMP/result.json")
+          url=$(jq -r '.pr_url' "$RUNNER_TEMP/result.json")
+          echo "::notice::Drafted “$title” for review: $url"
+          {
+            echo "### Drafted for review"
+            echo "[$title]($url)"
+            echo
+            jq -r '"- Research: \(.stats.research)\n- Models: \(.stats.models | join(", "))\n- Time: \(.stats.seconds | floor)s\n- Cost: \(.stats.cost)"' "$RUNNER_TEMP/result.json"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -18,9 +18,9 @@ This repo contains the **jf-com** frontend (a static SPA) and the **Terraform** 
 - AWS: S3 (private bucket), CloudFront (OAC), ACM (cert in **us-east-1**), Route 53, IAM (GitHub Actions OIDC role)
 - Domain registrar: GoDaddy (nameserver delegation to Route 53)
 
-### Automation (`automation/draft-posts/`, `infra/drafts-bedrock/`)
-- Node 22 script calling Amazon Bedrock (Converse API) in account 217354297026 (same account as the site) through a dedicated GitHub OIDC role, `jf-com-drafts`
-- Weekly AI blog drafts opened as Decap review pull requests; see `docs/ai-draft-posts.md`
+### Automation (`.github/workflows/draft-posts.yml`)
+- Weekly AI blog drafts opened as Decap review pull requests by the `blog-drafter` agent in `lenhofr/agent-platform` (Amazon Bedrock AgentCore Runtime, account 923988301699); the workflow invokes it through the GitHub OIDC role `agent-platform-client-jf-com`. See `docs/ai-draft-posts.md` and the `ai-blog-drafts` spec
+- The previous Node drafter (`automation/draft-posts/`, `infra/drafts-bedrock/` in 217354297026) is unused and will be removed
 
 ### CI/CD
 Intended flow is via GitHub Actions using OIDC (IAM role is created by Terraform); see `docs/aws-static-spa.md` + `docs/checklist.md`.
