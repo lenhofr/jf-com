@@ -23,8 +23,8 @@ The agent was verified on 2026-12-07: it opened jf-com#73 itself, which passes
 the deploy check, and cloud runs returned accepted drafts in about 80 seconds.
 
 ## What Changes
-- `draft-posts.yml` keeps its schedule (Mondays 13:00 UTC), the manual `topic`
-  input and the five-draft queue limit. It replaces the Node drafting steps with
+- `draft-posts.yml` keeps its schedule (Mondays 05:17 UTC), the manual `topic`
+  input and the ten-draft queue limit. It replaces the Node drafting steps with
   one call: OIDC into rjl-ai-dev, then `bedrock-agentcore invoke-agent-runtime`
   on `blog-drafter` with `{"client": "jf-com", "topic": ..., "open_pr": true}`.
 - The agent opens the review pull request itself, through the agent-platform

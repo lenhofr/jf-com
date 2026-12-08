@@ -54,7 +54,8 @@ workflow file. Removal is the last task.
   token spend in 923988301699 isn't split per client yet. At about $0.15 to
   $0.20 a draft this is minor. An application inference profile per agent can
   be added in agent-platform later.
-- **Queue limit.** Six AI drafts are open, so scheduled runs will skip until
-  Jesse clears some. The first test must be a manual run with a topic.
+- **Queue limit.** The limit is ten and six AI drafts are open, so the next
+  scheduled runs will draft rather than skip. The first test is a manual run
+  with a topic, which adds a draft to Jesse's queue.
 - **Model access in rjl-ai-dev.** Its Anthropic quota was cut to zero once.
   The fallback to Ergo covers that.

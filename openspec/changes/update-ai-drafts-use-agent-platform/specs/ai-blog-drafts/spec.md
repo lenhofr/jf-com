@@ -1,13 +1,13 @@
 ## ADDED Requirements
 
 ### Requirement: Scheduled and requested drafts
-The system SHALL draft one blog post every Monday at 13:00 UTC, and on a manual
+The system SHALL draft one blog post every Monday at 05:17 UTC, and on a manual
 run of the `draft-posts` workflow, optionally with a topic. Without a topic,
 the drafter picks a recent development relevant to the site's readers that
 isn't covered by a published post or an open draft.
 
 #### Scenario: Weekly run
-- **WHEN** the Monday schedule fires and fewer than five AI drafts are open
+- **WHEN** the Monday schedule fires and fewer than ten AI drafts are open
 - **THEN** one draft is produced for review
 
 #### Scenario: Manual run with a topic
@@ -15,11 +15,11 @@ isn't covered by a published post or an open draft.
 - **THEN** the draft is about that topic, and the queue limit does not apply
 
 ### Requirement: Review queue limit
-The system SHALL skip a scheduled run when five or more pull requests labelled
+The system SHALL skip a scheduled run when ten or more pull requests labelled
 `ai-draft` are open, and say so in the run log.
 
 #### Scenario: Queue full
-- **WHEN** the schedule fires with five or more open AI drafts
+- **WHEN** the schedule fires with ten or more open AI drafts
 - **THEN** no draft is produced and the run notes that drafts are awaiting review
 
 ### Requirement: Drafting by the agent-platform blog drafter
