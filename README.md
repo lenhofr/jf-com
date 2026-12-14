@@ -33,7 +33,7 @@ Foreman, Esq. (attorney and NFLPA Certified Contract Advisor).
 | `frontend/`                               | The React app. Page copy lives in `src/data/site.ts`; per-page SEO in `src/data/seo.ts`. |
 | `frontend/public/admin/`                  | Decap CMS (`config.yml` + the preview page). Served at `/admin/`.                        |
 | `frontend/scripts/generate-posts.mjs`     | Compiles `content/blog/*.md` into `posts.generated.json` and validates it.               |
-| `frontend/vite-plugins/prerender-meta.ts` | Writes a per-route `index.html` with that page's meta tags, and `sitemap.xml`.           |
+| `frontend/vite-plugins/prerender-meta.ts` | Writes a per-route `index.html` with that page's text and meta tags, and `sitemap.xml`.  |
 | `content/blog/`                           | Blog posts, one markdown file each ([schema](content/README.md)).                        |
 | `infra/terraform/`                        | All AWS infrastructure. `lambda/` holds the two Python handlers.                         |
 | `.github/workflows/deploy.yml`            | Plan and build on pull requests; apply and deploy on `main`.                             |
@@ -266,21 +266,34 @@ Full details (prompt, tools, guardrails, AWS access, cost, troubleshooting):
 
 ## Page titles, link previews, and SEO
 
-Crawlers that build link previews (iMessage, Slack, Facebook, LinkedIn) do not
-run JavaScript, so a single-page app would otherwise preview every URL as the
-homepage.
+Many crawlers do not run JavaScript: link previews (iMessage, Slack, Facebook,
+LinkedIn) and many AI crawlers. To them a plain single-page app is an empty page
+that previews as the homepage, so the build writes each page's real HTML.
 
 - **One source of truth:** `frontend/src/data/seo.ts` holds the title,
   description, and share image for every page, and derives them for each blog
   post.
 - **At build time:** `vite-plugins/prerender-meta.ts` writes
   `dist/<route>/index.html` for every page and published post, with those tags
-  already in the `<!-- page-meta -->` block. It also writes `sitemap.xml`.
-- **In the browser:** `SiteLayout` updates the same tags on every navigation.
+  in the `<!-- page-meta -->` block and the page's full body inside `#root`. It
+  renders the body with a second, server-side Vite build of
+  `src/entry-server.tsx`, which is deleted afterwards. It also writes
+  `sitemap.xml`.
+- **Build checks:** the build fails, naming the route, if a page throws, renders
+  the 404 page, has no `<h1>`, has almost no text in `<main>`, or uses a hashed
+  asset that isn't in `dist/`. Pull requests run the same build.
+- **In the browser:** `src/main.tsx` hydrates that HTML when the file's
+  `data-route` matches the URL. Otherwise (`npm run dev`, or an unknown URL that
+  got the homepage's file) it clears `#root` and renders from scratch.
+  `SiteLayout` updates the meta tags on every navigation.
+- **Writing components:** pages now also render in Node. Don't read `window`,
+  `document`, the current date, or anything random while rendering; use an effect
+  or an event handler.
 - **Share images:** the default is `frontend/public/og-image.jpg` (1200×630). A
   post with an `image` uses its own.
 - **Adding a page:** add its route to `App.tsx` and an entry to `pageMeta` in
-  `seo.ts`. The prerender, sitemap, and runtime tags follow automatically.
+  `seo.ts`. The prerender, sitemap, and runtime tags follow automatically. New
+  posts need nothing extra.
 
 ## Design
 

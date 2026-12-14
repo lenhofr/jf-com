@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePrefilledForm } from "@/hooks/use-prefilled-form";
 import { useToast } from "@/hooks/use-toast";
 import { contactTopics } from "@/data/site";
 
@@ -15,6 +16,8 @@ const ContactForm = () => {
   const [website, setWebsite] = useState(""); // honeypot
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const formRef = usePrefilledForm(setName, setEmail, setPhone, setTopic, setMessage);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,7 +95,7 @@ const ContactForm = () => {
           Thanks, your note came through. I read every inquiry personally and will follow up.
         </p>
       ) : (
-        <form onSubmit={handleSubmit} className="grid gap-[14px]">
+        <form ref={formRef} onSubmit={handleSubmit} className="grid gap-[14px]">
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}

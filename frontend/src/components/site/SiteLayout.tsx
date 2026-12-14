@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
@@ -7,10 +7,14 @@ import { applyPageMeta } from "@/lib/page-meta";
 
 const SiteLayout = () => {
   const { pathname } = useLocation();
+  const firstLoad = useRef(true);
 
   // Each nav item is a full page in this design, so start every one at the top.
+  // Not on first load: prerendered pages are readable before this runs, and the
+  // visitor may already have scrolled.
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (firstLoad.current) firstLoad.current = false;
+    else window.scrollTo(0, 0);
     applyPageMeta(metaForPath(pathname), pathname);
   }, [pathname]);
 

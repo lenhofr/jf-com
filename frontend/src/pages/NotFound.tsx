@@ -9,8 +9,12 @@ const NotFound = () => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
   }, [location.pathname]);
 
+  // data-not-found lets the build fail if a listed route renders this page.
   return (
-    <section className="on-dark flex min-h-[60vh] items-center bg-charcoal-900 py-20">
+    <section
+      data-not-found
+      className="on-dark flex min-h-[60vh] items-center bg-charcoal-900 py-20"
+    >
       <div className="site-container text-center">
         <Eyebrow tone="dark" className="mb-5">
           404
