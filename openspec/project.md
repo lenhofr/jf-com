@@ -40,11 +40,11 @@ Infra:
 - Prefer small, readable Terraform modules/files; keep everything in `infra/terraform/` unless there’s a clear reason to split.
 
 ### Architecture Patterns
-- Build artifact is a static SPA (`frontend/dist/`).
+- Build artifact is a static SPA (`frontend/dist/`), with every page and published post prerendered to its own `index.html` and hydrated in the browser.
 - Hosting pattern:
   - S3 bucket is private (no public website endpoint).
   - CloudFront serves the site via OAC.
-  - SPA routing uses CloudFront custom error responses to serve `/index.html` for deep links.
+  - SPA routing uses CloudFront custom error responses to serve `/index.html` for paths with no file of their own.
 - `enable_custom_domain` gates Route 53 + ACM + CloudFront aliases.
 - Caching: hashed assets under `/assets` cached aggressively; `index.html` cached minimally (see `infra/terraform/main.tf`).
 

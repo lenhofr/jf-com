@@ -3,8 +3,8 @@
  *
  * Used twice: at runtime (SiteLayout sets document.title and the meta tags on
  * every navigation, for Google and the browser tab) and at build time (the
- * prerender plugin in vite.config.ts writes a copy of index.html per route with
- * these values baked in, for iMessage, Slack, Facebook and other link-preview
+ * prerender plugin in vite.config.ts writes an index.html per route with these
+ * values and the page's rendered body baked in, for search, AI and link-preview
  * crawlers that never run JavaScript).
  *
  * Keep this module free of image and component imports: vite.config.ts loads it
@@ -96,6 +96,12 @@ export function postMeta(post: GeneratedPost): PageMeta {
     imageAlt: post.imageAlt,
   };
 }
+
+/** Every route the build prerenders and lists in sitemap.xml. */
+export const prerenderRoutes = [
+  ...Object.keys(pageMeta),
+  ...publishedPosts.map((p) => `/blog/${p.slug}`),
+];
 
 /** Meta for any path. Unknown paths get the homepage defaults. */
 export function metaForPath(pathname: string): PageMeta {

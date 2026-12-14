@@ -1,22 +1,30 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Plugin } from "vite";
+import { pathToFileURL } from "node:url";
+import { build, type Plugin, type ResolvedConfig } from "vite";
 import {
   DEFAULT_IMAGE,
   SITE_URL,
   metaForPath,
-  pageMeta,
+  prerenderRoutes,
   publishedPosts,
   type PageMeta,
 } from "../src/data/seo";
 
 /**
- * Link-preview crawlers (iMessage, Slack, Facebook, LinkedIn) read the raw HTML
- * and never run the app, so without this every URL previews as the homepage.
+ * Many crawlers (link previews, AI crawlers, some search engines) read the raw
+ * HTML and never run the app, so without this every URL is an empty page that
+ * previews as the homepage.
  *
  * After the build, this writes dist/<route>/index.html for each page and blog
- * post, each a copy of dist/index.html with that page's title, description,
- * canonical URL and share image in the <!-- page-meta --> block. The CloudFront
+ * post, each a copy of dist/index.html with:
+ * - that page's title, description, canonical URL and share image in the
+ *   <!-- page-meta --> block;
+ * - the page's rendered body inside #root, which src/main.tsx hydrates. The
+ *   data-route attribute tells main.tsx which page the HTML is.
+ *
+ * The body comes from a second, server-side Vite build of src/entry-server.tsx,
+ * kept out of dist because everything in dist is uploaded. The CloudFront
  * function in infra/terraform/main.tf serves /legal from /legal/index.html.
  * It also writes dist/sitemap.xml from the same route list.
  */
@@ -60,28 +68,99 @@ export function renderMetaTags(meta: PageMeta, route: string) {
 }
 
 const BLOCK = /<!-- page-meta -->[\s\S]*?<!-- \/page-meta -->/;
+const ROOT = '<div id="root"></div>';
+
+/** Far below any real page; catches one that renders as an empty shell. */
+const MIN_MAIN_WORDS = 25;
+
+function countWords(html: string) {
+  const text = html.replace(/<[^>]*>/g, " ").replace(/&[#\w]+;/g, "'");
+  return text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}
+
+/** Returns what is wrong with a rendered page, or null if it is fit to publish. */
+function findProblem(body: string, outDir: string): string | null {
+  const main = /<main[\s>][\s\S]*<\/main>/.exec(body)?.[0];
+  if (!main) return "has no <main>";
+  if (main.includes("data-not-found")) {
+    return "renders the NotFound page (is it missing from src/App.tsx?)";
+  }
+  if (!/<h1[\s>]/.test(main)) return "has no <h1>";
+  const words = countWords(main);
+  if (words < MIN_MAIN_WORDS) {
+    return `has only ${words} words in <main> (minimum ${MIN_MAIN_WORDS})`;
+  }
+  // The two builds hash assets separately; a mismatch would mean broken images.
+  for (const [, url] of body.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) {
+    if (!fs.existsSync(path.join(outDir, url)))
+      return `references ${url}, which is not in the build`;
+  }
+  return null;
+}
+
+/** Builds src/entry-server.tsx to a temporary folder and loads its render(). */
+async function loadRenderer(config: ResolvedConfig): Promise<(route: string) => string> {
+  // Inside node_modules so the bundle's imports of react etc. resolve.
+  const tempDir = fs.mkdtempSync(path.join(config.root, "node_modules", ".prerender-"));
+  try {
+    await build({
+      root: config.root,
+      configFile: config.configFile,
+      mode: config.mode,
+      logLevel: "error",
+      build: {
+        ssr: "src/entry-server.tsx",
+        outDir: tempDir,
+        copyPublicDir: false,
+        rollupOptions: { output: { entryFileNames: "entry-server.mjs" } },
+      },
+    });
+    const bundle = pathToFileURL(path.join(tempDir, "entry-server.mjs")).href;
+    return (await import(bundle)).render;
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+}
 
 export function prerenderMeta(): Plugin {
-  let outDir = "dist";
+  let config: ResolvedConfig;
   return {
     name: "prerender-meta",
-    apply: "build",
-    configResolved(config) {
-      outDir = path.resolve(config.root, config.build.outDir);
+    // Not for the server build that loadRenderer starts, which would recurse.
+    apply: (_, env) => env.command === "build" && !env.isSsrBuild,
+    configResolved(resolved) {
+      config = resolved;
     },
-    closeBundle() {
+    async closeBundle() {
+      const outDir = path.resolve(config.root, config.build.outDir);
+      // Read once, before "/" overwrites it with the homepage's content.
       const template = fs.readFileSync(path.join(outDir, "index.html"), "utf8");
       if (!BLOCK.test(template)) {
         throw new Error("prerender-meta: index.html is missing the <!-- page-meta --> block.");
       }
+      if (!template.includes(ROOT)) {
+        throw new Error(`prerender-meta: index.html is missing ${ROOT}.`);
+      }
 
-      const routes = [...Object.keys(pageMeta), ...publishedPosts.map((p) => `/blog/${p.slug}`)];
+      const routes = prerenderRoutes;
+      const render = await loadRenderer(config);
 
       for (const route of routes) {
-        const html = template.replace(
-          BLOCK,
-          `<!-- page-meta -->\n${renderMetaTags(metaForPath(route), route)}\n    <!-- /page-meta -->`,
-        );
+        let body: string;
+        try {
+          body = render(route);
+        } catch (err) {
+          throw new Error(`prerender-meta: ${route} threw while rendering: ${err}`, { cause: err });
+        }
+        const problem = findProblem(body, outDir);
+        if (problem) throw new Error(`prerender-meta: ${route} ${problem}.`);
+
+        // Replacement functions, because the copy contains dollar signs and
+        // String.replace gives some $ sequences in a plain string a meaning.
+        const meta = renderMetaTags(metaForPath(route), route);
+        const html = template
+          .replace(BLOCK, () => `<!-- page-meta -->\n${meta}\n    <!-- /page-meta -->`)
+          .replace(ROOT, () => `<div id="root" data-route="${route}">${body}</div>`);
         const file =
           route === "/" ? path.join(outDir, "index.html") : path.join(outDir, route, "index.html");
         fs.mkdirSync(path.dirname(file), { recursive: true });

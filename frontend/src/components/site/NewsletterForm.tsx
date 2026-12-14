@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePrefilledForm } from "@/hooks/use-prefilled-form";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,8 @@ const NewsletterForm = ({
   const [website, setWebsite] = useState(""); // honeypot
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const formRef = usePrefilledForm(setEmail);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,7 +88,7 @@ const NewsletterForm = ({
   }
 
   return (
-    <form onSubmit={handleSubmit} className={className}>
+    <form ref={formRef} onSubmit={handleSubmit} className={className}>
       <div className="flex flex-wrap gap-[10px]">
         <input
           type="email"

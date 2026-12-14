@@ -76,8 +76,11 @@ const SiteFooter = () => (
       </div>
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-white/[0.12] pt-[22px]">
-        <span className="text-xs leading-none text-white/[0.42]">
-          © {new Date().getFullYear()} The Foreman Company. All rights reserved.
+        {/* The prerendered HTML has the year of the last deploy. The attribute and
+            the single string child let React 18 replace it with the current year
+            on load instead of reporting a hydration mismatch every January. */}
+        <span className="text-xs leading-none text-white/[0.42]" suppressHydrationWarning>
+          {`© ${new Date().getFullYear()} The Foreman Company. All rights reserved.`}
         </span>
         <img
           src={wordmark}
