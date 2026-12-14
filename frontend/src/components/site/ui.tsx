@@ -256,7 +256,7 @@ export function FaqList({ items, className }: { items: Faq[]; className?: string
       {items.map((f) => (
         <details key={f.q} className="group border-b border-black/[0.12] py-[18px]">
           <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[15px] font-semibold leading-[1.4] text-charcoal-900 [&::-webkit-details-marker]:hidden">
-            {f.q}
+            <h3>{f.q}</h3>
             <span className="mt-1 shrink-0 text-gold transition-transform group-open:rotate-45">
               +
             </span>

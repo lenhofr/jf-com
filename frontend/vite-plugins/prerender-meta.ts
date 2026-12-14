@@ -4,10 +4,10 @@ import { pathToFileURL } from "node:url";
 import { build, type Plugin, type ResolvedConfig } from "vite";
 import {
   DEFAULT_IMAGE,
-  SITE_URL,
   metaForPath,
   prerenderRoutes,
   publishedPosts,
+  urlFor,
   type PageMeta,
 } from "../src/data/seo";
 
@@ -31,10 +31,6 @@ import {
 
 const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-function urlFor(route: string) {
-  return route === "/" ? SITE_URL : `${SITE_URL}${route}`;
-}
 
 export function renderMetaTags(meta: PageMeta, route: string) {
   const url = urlFor(route);
@@ -78,6 +74,31 @@ function countWords(html: string) {
   return text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 
+/** Checks the JSON-LD parses and that its FAQ text is really on the page. */
+function findJsonLdProblem(body: string, main: string): string | null {
+  const scripts = [...body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (scripts.length !== 1) return `has ${scripts.length} JSON-LD blocks instead of 1`;
+  let graph: {
+    "@type": string;
+    mainEntity?: { name: string; acceptedAnswer: { text: string } }[];
+  }[];
+  try {
+    graph = JSON.parse(scripts[0][1])["@graph"];
+  } catch (err) {
+    return `has JSON-LD that does not parse (${err})`;
+  }
+  if (!Array.isArray(graph)) return "has JSON-LD without an @graph";
+  // Escaped the way React escapes text.
+  const onPage = (text: string) => main.includes(escape(text).replace(/'/g, "&#x27;"));
+  for (const { name, acceptedAnswer } of graph.find((n) => n["@type"] === "FAQPage")?.mainEntity ??
+    []) {
+    if (!onPage(name) || !onPage(acceptedAnswer.text)) {
+      return `has an FAQ in its JSON-LD that is not on the page: "${name}"`;
+    }
+  }
+  return null;
+}
+
 /** Returns what is wrong with a rendered page, or null if it is fit to publish. */
 function findProblem(body: string, outDir: string): string | null {
   const main = /<main[\s>][\s\S]*<\/main>/.exec(body)?.[0];
@@ -95,7 +116,7 @@ function findProblem(body: string, outDir: string): string | null {
     if (!fs.existsSync(path.join(outDir, url)))
       return `references ${url}, which is not in the build`;
   }
-  return null;
+  return findJsonLdProblem(body, main);
 }
 
 /** Builds src/entry-server.tsx to a temporary folder and loads its render(). */
@@ -167,8 +188,10 @@ export function prerenderMeta(): Plugin {
         fs.writeFileSync(file, html);
       }
 
-      const lastmod = (route: string) =>
-        publishedPosts.find((p) => `/blog/${p.slug}` === route)?.date.slice(0, 10);
+      const lastmod = (route: string) => {
+        const post = publishedPosts.find((p) => `/blog/${p.slug}` === route);
+        return (post?.updated ?? post?.date)?.slice(0, 10);
+      };
       const sitemap = [
         `<?xml version="1.0" encoding="UTF-8"?>`,
         `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,

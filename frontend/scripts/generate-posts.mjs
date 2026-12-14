@@ -24,6 +24,7 @@ const outPath = path.join(repoRoot, "frontend/src/data/posts.generated.json");
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const BYLINES = ["written", "reviewed"];
 
 /**
  * Two grades of unapproved content, both flagged by an HTML comment at the top
@@ -247,6 +248,33 @@ function readPost(file, categories, errors) {
     );
   }
 
+  // Decap writes an empty string for an optional field that was left blank.
+  let updated;
+  if (data.updated) {
+    updated = normaliseDate(data.updated);
+    if (!updated) {
+      errors.push(
+        `${file}: 'updated' must be an ISO calendar date, e.g. "2026-03-12", or left out ` +
+          `(got ${JSON.stringify(data.updated)}).`,
+      );
+    } else if (date && updated < date) {
+      updated = undefined;
+      console.warn(
+        `⚠ generate-posts: ${file} has an 'updated' date before its publish date; ignoring it.`,
+      );
+    }
+  }
+
+  // A claim about a lawyer's work, so it is only ever what someone chose: no
+  // default, and no guess when the value is not recognised.
+  const byline = data.byline || undefined;
+  if (byline && !BYLINES.includes(byline)) {
+    errors.push(
+      `${file}: 'byline' must be ${BYLINES.map((b) => `"${b}"`).join(" or ")}, or left out ` +
+        `for no byline (got ${JSON.stringify(data.byline)}).`,
+    );
+  }
+
   if (data.draft !== undefined && typeof data.draft !== "boolean") {
     errors.push(`${file}: 'draft' must be true or false (got ${JSON.stringify(data.draft)}).`);
   }
@@ -280,6 +308,8 @@ function readPost(file, categories, errors) {
     excerpt,
     image,
     imageAlt,
+    updated,
+    byline,
     body,
     placeholderBody,
     placeholderPost,
@@ -363,13 +393,15 @@ function main() {
   // ImageSlot switches on src being falsy, and "" would still be falsy but adds
   // noise to every post in the bundle.
   const output = published.map(
-    ({ title, slug, date, category, excerpt, image, imageAlt, body }) => ({
+    ({ title, slug, date, category, excerpt, image, imageAlt, updated, byline, body }) => ({
       title,
       slug,
       date,
       category,
       excerpt,
       ...(image ? { image, imageAlt } : {}),
+      ...(updated ? { updated } : {}),
+      ...(byline ? { byline } : {}),
       body,
     }),
   );

@@ -1,4 +1,4 @@
-import { DEFAULT_IMAGE, SITE_URL, type PageMeta } from "@/data/seo";
+import { DEFAULT_IMAGE, routeFor, urlFor, type PageMeta } from "@/data/seo";
 
 function setMeta(attr: "name" | "property", key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
@@ -16,7 +16,7 @@ function setMeta(attr: "name" | "property", key: string, content: string) {
  * this keeps them right as the visitor moves between routes.
  */
 export function applyPageMeta(meta: PageMeta, pathname: string) {
-  const url = `${SITE_URL}${pathname === "/" ? "" : pathname.replace(/\/+$/, "")}`;
+  const url = urlFor(routeFor(pathname));
   const image = meta.image ?? DEFAULT_IMAGE;
 
   document.title = meta.title;

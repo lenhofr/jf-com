@@ -23,6 +23,11 @@ export type PageMeta = {
   /** Absolute URL. Defaults to the site-wide share image. */
   image?: string;
   imageAlt?: string;
+  /**
+   * ISO date Jesse last checked the page for accuracy. Shown on the page. Only
+   * ever a date he gives us, never a build, deploy or commit date.
+   */
+  lastReviewed?: string;
 };
 
 const HOME: PageMeta = {
@@ -83,6 +88,8 @@ type GeneratedPost = {
   date: string;
   image?: string;
   imageAlt?: string;
+  updated?: string;
+  byline?: "written" | "reviewed";
 };
 
 export const publishedPosts = generatedPosts as GeneratedPost[];
@@ -103,9 +110,19 @@ export const prerenderRoutes = [
   ...publishedPosts.map((p) => `/blog/${p.slug}`),
 ];
 
+/** The route for a pathname, ignoring a trailing slash. */
+export function routeFor(pathname: string): string {
+  return pathname.replace(/\/+$/, "") || "/";
+}
+
+/** The canonical URL for a route. */
+export function urlFor(route: string): string {
+  return route === "/" ? SITE_URL : `${SITE_URL}${route}`;
+}
+
 /** Meta for any path. Unknown paths get the homepage defaults. */
 export function metaForPath(pathname: string): PageMeta {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const path = routeFor(pathname);
   if (pageMeta[path]) return pageMeta[path];
   const slug = /^\/blog\/([^/]+)$/.exec(path)?.[1];
   const post = slug && publishedPosts.find((p) => p.slug === slug);

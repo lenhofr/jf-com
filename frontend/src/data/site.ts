@@ -25,6 +25,19 @@ export const contact = {
   location: "Northern Kentucky",
 };
 
+/**
+ * Who Jesse is, for the structured data (src/lib/structured-data.ts). Each value
+ * also appears in visible copy. Publish nothing here that Jesse has not confirmed.
+ */
+export const person = {
+  name: "Jesse L. Foreman",
+  suffix: "Esq.",
+  jobTitle: "Attorney & NFLPA Certified Contract Advisor",
+  lawSchool: "University of Cincinnati College of Law",
+  /** His official profile URLs, published as sameAs. None confirmed yet. */
+  profiles: [] as string[],
+};
+
 export type Quote = {
   text: string;
   name: string;
@@ -102,6 +115,13 @@ export type Post = {
   image?: string;
   /** Alt text for `image`. The build falls back to the title when it is left blank. */
   imageAlt?: string;
+  /** ISO date of the last real revision. Unset on most posts. */
+  updated?: string;
+  /**
+   * Whether Jesse wrote the post, or reviewed and approved it. Chosen by hand in
+   * the CMS; unset means no byline.
+   */
+  byline?: "written" | "reviewed";
   /** Markdown source of the post body. */
   body: string;
 };
@@ -182,7 +202,7 @@ export const milestones = [
 export const credentials = [
   { label: "Certification", value: "NFLPA Certified Contract Advisor" },
   { label: "Bar Admission", value: "Licensed attorney" },
-  { label: "Juris Doctor", value: "University of Cincinnati College of Law" },
+  { label: "Juris Doctor", value: person.lawSchool },
   { label: "Graduate Degrees", value: "MBA and Master's in AI for Business" },
 ];
 
