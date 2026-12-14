@@ -3,7 +3,8 @@ import ReactMarkdown from "react-markdown";
 import { ArrowLink, Eyebrow, ImageSlot } from "@/components/site/ui";
 import { categoryAccent } from "@/lib/art-tokens";
 import NewsletterForm from "@/components/site/NewsletterForm";
-import { formatPostDate, posts } from "@/data/site";
+import PostDate from "@/components/site/PostDate";
+import { person, posts } from "@/data/site";
 import NotFound from "./NotFound";
 
 /**
@@ -41,8 +42,26 @@ const BlogPost = () => {
           <p className="m-0 mb-7 text-base font-light leading-[1.65] text-white/[0.72]">
             {post.excerpt}
           </p>
+          {post.byline && (
+            <p className="m-0 mb-[10px] text-[13px] leading-none text-white/[0.72]">
+              {post.byline === "written" ? "By " : "Reviewed by "}
+              <Link
+                to="/about"
+                rel={post.byline === "written" ? "author" : undefined}
+                className="font-semibold text-white transition-colors hover:text-champagne"
+              >
+                {person.name}, {person.suffix}
+              </Link>
+            </p>
+          )}
           <p className="m-0 text-[11.5px] leading-none text-white/55">
-            {formatPostDate(post.date)}
+            <PostDate date={post.date} />
+            {post.updated && (
+              <>
+                {" · Updated "}
+                <PostDate date={post.updated} />
+              </>
+            )}
           </p>
         </div>
       </section>

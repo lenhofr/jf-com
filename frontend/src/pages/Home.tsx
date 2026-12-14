@@ -11,7 +11,8 @@ import {
 import { StatementPanel } from "@/components/site/art";
 import { categoryAccent } from "@/lib/art-tokens";
 import NewsletterForm from "@/components/site/NewsletterForm";
-import { affiliations, clientQuotes, formatPostDate, posts, pressLogos } from "@/data/site";
+import PostDate from "@/components/site/PostDate";
+import { affiliations, clientQuotes, posts, pressLogos } from "@/data/site";
 import heroPortrait from "@/assets/jForemanLI.jpeg";
 
 const practices = [
@@ -174,7 +175,7 @@ const Home = () => (
                 />
                 <div>
                   <p className="m-0 mb-[9px] text-[11.5px] leading-none text-grey-muted">
-                    {formatPostDate(post.date)}
+                    <PostDate date={post.date} />
                   </p>
                   <h3 className="m-0 mb-[10px] font-display text-base font-semibold leading-[1.35] tracking-[-0.01em] text-charcoal-900">
                     {post.title}

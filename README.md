@@ -289,6 +289,16 @@ that previews as the homepage, so the build writes each page's real HTML.
 - **Writing components:** pages now also render in Node. Don't read `window`,
   `document`, the current date, or anything random while rendering; use an effect
   or an event handler.
+- **Structured data:** `src/lib/structured-data.ts` builds one JSON-LD graph per
+  page: who Jesse is, the site, the page, and the post or FAQs. `SiteLayout`
+  renders it, so it is in the HTML and follows navigation. The facts come from
+  `person`, `contact` and `credentials` in `src/data/site.ts`. Publish only what
+  is in visible copy or confirmed by Jesse: no guesses, ratings or awards. The
+  build fails if the JSON-LD doesn't parse or an FAQ in it isn't on the page.
+- **Bylines and dates:** a post shows a byline or an "Updated" date only when
+  those [front matter fields](content/README.md#frontmatter) are set. A page
+  shows "Last reviewed" only when its `pageMeta` entry has `lastReviewed`, which
+  must be a date Jesse gave, never a build or commit date.
 - **Share images:** the default is `frontend/public/og-image.jpg` (1200×630). A
   post with an `image` uses its own.
 - **Adding a page:** add its route to `App.tsx` and an entry to `pageMeta` in

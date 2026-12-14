@@ -37,6 +37,8 @@ dropdown in `frontend/public/admin/config.yml` must match `postCategories` in
 | `excerpt`  | yes      | Teaser copy shown on `/blog`, `/insights`, and the home page.                       |
 | `image`    | no       | Site path, e.g. `/images/blog/foo.jpg`. Framed at 1.91:1, also the share image.     |
 | `imageAlt` | no       | Alt text for `image`. If blank, the build uses the post title and prints a warning. |
+| `updated`  | no       | ISO date of the last real change to a published post. Shown, and sent to crawlers.  |
+| `byline`   | no       | `written` or `reviewed`. Leave out for no byline. See below.                        |
 | `draft`    | no       | `true` omits the post from the build entirely. Defaults to `false`.                 |
 
 The body is everything after the closing `---`, rendered as markdown.
@@ -44,6 +46,12 @@ The body is everything after the closing `---`, rendered as markdown.
 **Dates are stored ISO and formatted for display.** The site never prints the
 raw value — `formatPostDate()` in `site.ts` turns `2026-03-12` into
 `March 2026`. Storing a human string like `"March 2026"` here fails the build.
+
+**Bylines are a deliberate choice.** `byline: written` shows "By Jesse L.
+Foreman, Esq." and names him as the author in the structured data.
+`byline: reviewed` shows "Reviewed by" instead. Both are public claims about a
+lawyer's work, so there is no default, and AI drafts arrive without one. Jesse
+picks it in the CMS when it is true.
 
 HTML comments are stripped from the body before it reaches the site.
 `react-markdown` escapes raw HTML rather than dropping it, so a comment left in

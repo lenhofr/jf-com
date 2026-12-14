@@ -168,6 +168,9 @@ flowchart LR
 - **Delete what isn't worth it.** Deleting a draft frees its queue slot. Its
   topic may come back in a later run, since only open drafts are excluded.
 
+AI drafts have no byline. If Jesse wants his name on one, he sets **Byline** in
+Decap before publishing, usually to "reviewed and approved".
+
 AI drafts don't carry the `<!-- GHOSTWRITTEN -->` flag described in
 [`content/README.md`](../content/README.md#review-flags). The pull request is
 the review gate instead: an unpublished draft never reaches `main`, so there is

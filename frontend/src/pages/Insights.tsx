@@ -1,7 +1,8 @@
 import { ArrowLink, Eyebrow, HeroPhoto, ImageSlot, OutlineButton } from "@/components/site/ui";
 import { categoryAccent } from "@/lib/art-tokens";
 import NewsletterForm from "@/components/site/NewsletterForm";
-import { formatPostDate, posts } from "@/data/site";
+import PostDate from "@/components/site/PostDate";
+import { posts } from "@/data/site";
 import insightsPortrait from "@/assets/portrait-insights-charcoal.png";
 
 const Insights = () => (
@@ -54,7 +55,7 @@ const Insights = () => (
                   className="mb-[18px] aspect-[1.91/1]"
                 />
                 <p className="m-0 mb-[10px] text-[11.5px] leading-none text-grey-muted">
-                  {formatPostDate(post.date)}
+                  <PostDate date={post.date} />
                 </p>
                 <h3 className="m-0 mb-[10px] font-display text-[18px] font-semibold leading-[1.32] tracking-[-0.01em] text-charcoal-900">
                   {post.title}

@@ -78,18 +78,18 @@
         var PROSE =
           "prose max-w-none " +
           "prose-headings:font-display prose-headings:font-semibold " +
-          "prose-headings:tracking-[-0.02em] prose-headings:text-forest-900 " +
+          "prose-headings:tracking-[-0.02em] prose-headings:text-charcoal-900 " +
           "prose-h2:mb-4 prose-h2:mt-10 prose-h2:text-[22px] prose-h2:leading-[1.25] " +
           "prose-h3:mb-3 prose-h3:mt-8 prose-h3:text-[18px] " +
-          "prose-p:text-[15.5px] prose-p:font-light prose-p:leading-[1.8] prose-p:text-slate-body " +
-          "prose-a:font-semibold prose-a:text-moss prose-a:no-underline hover:prose-a:text-forest-700 " +
-          "prose-strong:font-semibold prose-strong:text-forest-900 " +
-          "prose-blockquote:border-l prose-blockquote:border-moss " +
+          "prose-p:text-[15.5px] prose-p:font-light prose-p:leading-[1.8] prose-p:text-grey-body " +
+          "prose-a:font-semibold prose-a:text-gold prose-a:no-underline hover:prose-a:text-charcoal-700 " +
+          "prose-strong:font-semibold prose-strong:text-charcoal-900 " +
+          "prose-blockquote:border-l prose-blockquote:border-gold " +
           "prose-blockquote:font-display prose-blockquote:text-[17px] " +
           "prose-blockquote:font-light prose-blockquote:not-italic " +
-          "prose-blockquote:text-forest-700 " +
+          "prose-blockquote:text-charcoal-700 " +
           "prose-li:text-[15.5px] prose-li:font-light prose-li:leading-[1.8] " +
-          "prose-li:text-slate-body " +
+          "prose-li:text-grey-body " +
           "prose-img:w-full";
 
         /**
@@ -115,7 +115,7 @@
             null,
             h(
               "section",
-              { className: "on-dark bg-forest-800 py-16 md:py-20" },
+              { className: "on-dark bg-charcoal-800 py-16 md:py-20" },
               h(
                 "div",
                 { className: "site-container max-w-[760px]" },
@@ -123,7 +123,7 @@
                   "p",
                   {
                     className:
-                      "m-0 mb-[18px] text-[11px] font-medium uppercase leading-none tracking-[0.2em] text-mint",
+                      "m-0 mb-[18px] text-[11px] font-medium uppercase leading-none tracking-[0.2em] text-champagne",
                   },
                   get("category") || "Category",
                 ),
@@ -140,10 +140,25 @@
                   { className: "m-0 mb-7 text-base font-light leading-[1.65] text-white/[0.72]" },
                   get("excerpt"),
                 ),
+                get("byline")
+                  ? h(
+                      "p",
+                      {
+                        className: "m-0 mb-[10px] text-[13px] leading-none text-white/[0.72]",
+                      },
+                      get("byline") === "written" ? "By " : "Reviewed by ",
+                      h(
+                        "span",
+                        { className: "font-semibold text-white" },
+                        "Jesse L. Foreman, Esq.",
+                      ),
+                    )
+                  : null,
                 h(
                   "p",
                   { className: "m-0 text-[11.5px] leading-none text-white/55" },
                   formatPostDate(get("date")),
+                  get("updated") ? " · Updated " + formatPostDate(get("updated")) : "",
                 ),
               ),
             ),
@@ -156,7 +171,7 @@
                 imageSrc
                   ? h(
                       "div",
-                      { className: "mb-10 h-[240px] overflow-hidden md:h-[320px]" },
+                      { className: "mb-10 aspect-[1.91/1] overflow-hidden" },
                       h("img", {
                         src: imageSrc,
                         alt: get("imageAlt"),
@@ -167,7 +182,7 @@
                       "div",
                       {
                         className:
-                          "placeholder-hatch mb-10 flex h-[240px] items-center justify-center md:h-[320px]",
+                          "placeholder-hatch mb-10 flex aspect-[1.91/1] items-center justify-center",
                         role: "img",
                         "aria-label": "Article image",
                       },
@@ -175,7 +190,7 @@
                         "span",
                         {
                           className:
-                            "px-4 text-center font-mono text-[10px] uppercase leading-none tracking-[0.1em] text-slate-muted",
+                            "px-4 text-center font-mono text-[10px] uppercase leading-none tracking-[0.1em] text-grey-muted",
                         },
                         "Article image",
                       ),

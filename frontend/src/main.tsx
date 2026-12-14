@@ -1,6 +1,7 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.tsx";
+import { routeFor } from "./data/seo.ts";
 import "./index.css";
 
 const root = document.getElementById("root")!;
@@ -13,9 +14,7 @@ const app = (
 
 // The build renders each route's HTML into #root and records which route it is
 // in data-route (see vite-plugins/prerender-meta.ts).
-const currentRoute = window.location.pathname.replace(/\/+$/, "") || "/";
-
-if (root.dataset.route === currentRoute) {
+if (root.dataset.route === routeFor(window.location.pathname)) {
   hydrateRoot(root, app);
 } else {
   // Either `npm run dev`, where #root is empty, or an unknown URL, where

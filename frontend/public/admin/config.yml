@@ -75,6 +75,34 @@ collections:
         picker_utc: true
         hint: "Sorts the blog, newest first. Displayed as 'March 2026'."
 
+      - label: "Updated"
+        name: "updated"
+        widget: "datetime"
+        format: "YYYY-MM-DD"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        picker_utc: true
+        required: false
+        # An explicit blank. This must never fill itself in with today's date.
+        default: ""
+        hint: >-
+          Only after a real change to a published post. Shown as 'Updated March
+          2026'. Leave blank otherwise.
+
+      - label: "Byline"
+        name: "byline"
+        widget: "select"
+        required: false
+        # Deliberately no default: this is a public claim about Jesse's work, so
+        # somebody has to choose it. Must match BYLINES in generate-posts.mjs.
+        options:
+          - { label: "Jesse wrote this post", value: "written" }
+          - { label: "Jesse reviewed and approved this post", value: "reviewed" }
+        hint: >-
+          Puts Jesse's name on the post, for readers and for search engines.
+          Choose one only if it is true. AI drafts start blank; blank shows no
+          byline.
+
       - label: "Category"
         name: "category"
         widget: "select"
