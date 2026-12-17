@@ -1,0 +1,25 @@
+{
+  "route": "/nfl-agent",
+  "title": "NFL Agent in Kentucky | Jesse L. Foreman, Esq.",
+  "description": "NFLPA Certified Contract Advisor in Northern Kentucky. Jesse L. Foreman works with NFL players and student-athletes on contracts and NIL deals.",
+  "intro": "I am an NFLPA Certified Contract Advisor based in Northern Kentucky. I work with NFL players anywhere in the country, guide student-athletes through NIL deals, and handle every client personally with no associate layer. I sign three or fewer players per draft class so each one gets my full attention. Call (859) 880-8801 or email info@jesseforeman.com.",
+  "faq": [
+    {
+      "q": "Do you handle NFL player representation in Kentucky?",
+      "a": "Yes. I am based in Northern Kentucky and have been an NFLPA Certified Contract Advisor since 2014. I work with NFL players anywhere in the country, so your location is not a barrier. If you are preparing for the draft or evaluating your representation options, I will give you an honest assessment before either of us commits to anything."
+    },
+    {
+      "q": "What does NFLPA Certified Contract Advisor mean?",
+      "a": "The NFLPA certifies agents who represent NFL players in contract negotiations. To earn and keep the certification, an advisor must meet the NFL Players Association's requirements and follow its rules, including a cap on fees. I have held this certification since 2014."
+    },
+    {
+      "q": "Can you help student-athletes with NIL deals?",
+      "a": "Yes. I work with student-athletes on NIL deals and use those conversations to help prepare them for professional careers. NIL agreements require real negotiation, and understanding the process early gives athletes a foundation before they reach the draft or free agency."
+    }
+  ],
+  "source": {
+    "proposalId": "2026-12-14-nfl-agent",
+    "approvedBy": "Rob Lenhof",
+    "approvedAt": "2026-12-17T17:12:59.682Z"
+  }
+}
