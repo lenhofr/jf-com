@@ -8,6 +8,7 @@ Foreman, Esq. (attorney and NFLPA Certified Contract Advisor).
 - **Forms:** two small serverless APIs (contact form and newsletter signup),
   each API Gateway → Lambda → DynamoDB. Contact messages are also emailed through SES.
 - **Blog:** markdown in `content/blog/`, edited through Decap CMS at `/admin/`.
+- **Page copy changes:** approved text from Barrister Booster in `content/pages/`, one JSON file per page ([format](docs/page-content.md)).
 - **AI drafts:** a weekly GitHub Action drafts a post with Claude on Amazon
   Bedrock and leaves it in the CMS review queue for Jesse. It cannot publish.
 - **Deploys:** every merge to `main` runs Terraform and ships the site through
@@ -33,8 +34,10 @@ Foreman, Esq. (attorney and NFLPA Certified Contract Advisor).
 | `frontend/`                               | The React app. Page copy lives in `src/data/site.ts`; per-page SEO in `src/data/seo.ts`. |
 | `frontend/public/admin/`                  | Decap CMS (`config.yml` + the preview page). Served at `/admin/`.                        |
 | `frontend/scripts/generate-posts.mjs`     | Compiles `content/blog/*.md` into `posts.generated.json` and validates it.               |
+| `frontend/scripts/generate-pages.mjs`     | Checks `content/pages/*.json` and compiles it into `pages.generated.json`.               |
 | `frontend/vite-plugins/prerender-meta.ts` | Writes a per-route `index.html` with that page's text and meta tags, and `sitemap.xml`.  |
 | `content/blog/`                           | Blog posts, one markdown file each ([schema](content/README.md)).                        |
+| `content/pages/`                          | Approved copy changes per page, from Barrister Booster ([format](docs/page-content.md)). |
 | `infra/terraform/`                        | All AWS infrastructure. `lambda/` holds the two Python handlers.                         |
 | `.github/workflows/deploy.yml`            | Plan and build on pull requests; apply and deploy on `main`.                             |
 | `.github/workflows/draft-posts.yml`       | Weekly AI blog draft into the CMS review queue ([docs](docs/ai-draft-posts.md)).         |

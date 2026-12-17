@@ -2,6 +2,7 @@ import headshot from "@/assets/portrait-headshot.jpg";
 import {
   SITE_NAME,
   SITE_URL,
+  contentForPath,
   metaForPath,
   prerenderRoutes,
   publishedPosts,
@@ -74,7 +75,12 @@ export function structuredData(pathname: string) {
   const meta = metaForPath(route);
   const pageId = `${url}#webpage`;
   const post = publishedPosts.find((p) => route === `/blog/${p.slug}`);
-  const faqs = faqsByRoute[route];
+  // A page file's FAQ joins the page's own, in the order they appear on the
+  // page, in one FAQPage. Answer paragraphs are joined with a blank line.
+  const faqs = [
+    ...(faqsByRoute[route] ?? []),
+    ...(contentForPath(route)?.faq ?? []).map(({ q, a }) => ({ q, a: a.join("\n\n") })),
+  ];
   const reviewed = meta.lastReviewed || post?.byline === "reviewed";
 
   const graph: object[] = [
@@ -110,7 +116,7 @@ export function structuredData(pathname: string) {
     });
   }
 
-  if (faqs) {
+  if (faqs.length > 0) {
     graph.push({
       "@type": "FAQPage",
       "@id": `${url}#faq`,

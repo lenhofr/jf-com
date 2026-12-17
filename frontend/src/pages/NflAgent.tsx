@@ -9,6 +9,7 @@ import {
 import { FactList, StatementPanel } from "@/components/site/art";
 import { clientQuotes, credentials, nflFaqs, nflServices } from "@/data/site";
 import eventPhoto from "@/assets/photo-adidas-event.jpg";
+import { PageIntro } from "@/components/site/PageContent";
 
 const NflAgent = () => (
   <>
@@ -24,12 +25,12 @@ const NflAgent = () => (
             Guiding clients through the most important decisions and moments in their career and
             after.
           </h1>
-          <p className="m-0 mb-[34px] max-w-[520px] text-[16px] font-light leading-[1.65] text-white/75 md:text-[16.5px]">
+          <PageIntro className="m-0 mb-[34px] max-w-[520px] text-[16px] font-light leading-[1.65] text-white/75 md:text-[16.5px]">
             Relationships and communication are the key to success in athlete representation.{" "}
             <strong className="font-semibold">
               Your career is the beginning. Let's build what will come next.
             </strong>
-          </p>
+          </PageIntro>
           <PrimaryButton to="/contact" tone="dark">
             Book a Call
           </PrimaryButton>

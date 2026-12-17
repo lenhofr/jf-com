@@ -3,6 +3,10 @@
 Source of truth for site content that isn't page copy. Today that's
 `content/blog/` — one markdown file per blog post.
 
+`content/pages/` holds approved copy changes for the site's pages, one JSON
+file per page, written by Barrister Booster's review portal. It may not exist
+yet; see [docs/page-content.md](../docs/page-content.md).
+
 `content/blog/` is the folder Decap CMS's GitHub backend commits into (see
 `frontend/public/admin/config.yml`), so it lives at the repo root rather than
 under `frontend/`. This README deliberately sits one level

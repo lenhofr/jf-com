@@ -12,6 +12,7 @@
  */
 
 import generatedPosts from "./posts.generated.json";
+import generatedPages from "./pages.generated.json";
 
 export const SITE_URL = "https://jesseforeman.com";
 export const SITE_NAME = "Jesse L. Foreman, Esq.";
@@ -120,11 +121,44 @@ export function urlFor(route: string): string {
   return route === "/" ? SITE_URL : `${SITE_URL}${route}`;
 }
 
-/** Meta for any path. Unknown paths get the homepage defaults. */
-export function metaForPath(pathname: string): PageMeta {
-  const path = routeFor(pathname);
+/**
+ * Approved copy from content/pages/, checked and written by
+ * scripts/generate-pages.mjs. Paragraphs are already split; the text is plain
+ * and must only ever be rendered as text. See docs/page-content.md.
+ */
+export type PageContent = {
+  title?: string;
+  description?: string;
+  intro?: string[];
+  faq?: { q: string; a: string[] }[];
+};
+
+const pageContent = generatedPages as Record<string, PageContent>;
+
+/** A page's approved copy, if it has a file in content/pages/. */
+export function contentForPath(pathname: string): PageContent | undefined {
+  return pageContent[routeFor(pathname)];
+}
+
+function baseMeta(path: string): PageMeta {
   if (pageMeta[path]) return pageMeta[path];
   const slug = /^\/blog\/([^/]+)$/.exec(path)?.[1];
   const post = slug && publishedPosts.find((p) => p.slug === slug);
   return post ? postMeta(post) : HOME;
+}
+
+/**
+ * Meta for any path. Unknown paths get the homepage defaults. A page file's
+ * title and description win over the ones above.
+ */
+export function metaForPath(pathname: string): PageMeta {
+  const path = routeFor(pathname);
+  const meta = baseMeta(path);
+  const content = pageContent[path];
+  if (!content?.title && !content?.description) return meta;
+  return {
+    ...meta,
+    ...(content.title && { title: content.title }),
+    ...(content.description && { description: content.description }),
+  };
 }

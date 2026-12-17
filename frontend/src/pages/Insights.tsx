@@ -4,6 +4,7 @@ import NewsletterForm from "@/components/site/NewsletterForm";
 import PostDate from "@/components/site/PostDate";
 import { posts } from "@/data/site";
 import insightsPortrait from "@/assets/portrait-insights-charcoal.png";
+import { PageIntro } from "@/components/site/PageContent";
 
 const Insights = () => (
   <>
@@ -26,9 +27,9 @@ const Insights = () => (
           <h1 className="m-0 mb-[18px] text-balance font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.03em] text-white md:text-[42px] lg:text-[50px]">
             Trusted guidance for consequential decisions.
           </h1>
-          <p className="m-0 max-w-[500px] text-base font-light leading-[1.65] text-white/[0.72]">
+          <PageIntro className="m-0 max-w-[500px] text-base font-light leading-[1.65] text-white/[0.72]">
             The latest insights in sports, law, business, and technology.
-          </p>
+          </PageIntro>
         </div>
       </div>
     </section>

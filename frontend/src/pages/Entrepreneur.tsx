@@ -2,6 +2,7 @@ import { Eyebrow, FaqList, HeroPhoto, PrimaryButton } from "@/components/site/ui
 import { FactList, StatementPanel } from "@/components/site/art";
 import { entrepreneurFaqs, ventures } from "@/data/site";
 import chairPhoto from "@/assets/photo-entrepreneur-chair.png";
+import { PageIntro } from "@/components/site/PageContent";
 
 const pillars = [
   {
@@ -34,10 +35,10 @@ const Entrepreneur = () => (
           <h1 className="m-0 mb-5 text-balance font-display text-[34px] font-semibold leading-[1.06] tracking-[-0.03em] text-white md:text-[46px] lg:text-[54px]">
             Let's build the future together.
           </h1>
-          <p className="m-0 max-w-[520px] text-[16px] font-light leading-[1.65] text-white/75 md:text-[16.5px]">
+          <PageIntro className="m-0 max-w-[520px] text-[16px] font-light leading-[1.65] text-white/75 md:text-[16.5px]">
             Agency founder, sports digital rights founder, and serial entrepreneur. Advice from
             someone who has taken the risk, not just read about it.
-          </p>
+          </PageIntro>
         </div>
       </div>
     </section>

@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { build, type Plugin, type ResolvedConfig } from "vite";
 import {
   DEFAULT_IMAGE,
+  contentForPath,
   metaForPath,
   prerenderRoutes,
   publishedPosts,
@@ -74,8 +75,11 @@ function countWords(html: string) {
   return text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 
+/** Is this text in the HTML, escaped the way React escapes text? */
+const onPage = (html: string, text: string) => html.includes(escape(text).replace(/'/g, "&#x27;"));
+
 /** Checks the JSON-LD parses and that its FAQ text is really on the page. */
-function findJsonLdProblem(body: string, main: string): string | null {
+function findJsonLdProblem(body: string, main: string, route: string): string | null {
   const scripts = [...body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
   if (scripts.length !== 1) return `has ${scripts.length} JSON-LD blocks instead of 1`;
   let graph: {
@@ -88,19 +92,43 @@ function findJsonLdProblem(body: string, main: string): string | null {
     return `has JSON-LD that does not parse (${err})`;
   }
   if (!Array.isArray(graph)) return "has JSON-LD without an @graph";
-  // Escaped the way React escapes text.
-  const onPage = (text: string) => main.includes(escape(text).replace(/'/g, "&#x27;"));
-  for (const { name, acceptedAnswer } of graph.find((n) => n["@type"] === "FAQPage")?.mainEntity ??
-    []) {
-    if (!onPage(name) || !onPage(acceptedAnswer.text)) {
+  const faq = graph.find((n) => n["@type"] === "FAQPage")?.mainEntity ?? [];
+  for (const { name, acceptedAnswer } of faq) {
+    // An answer of several paragraphs is shown as one <p> each.
+    const answer = acceptedAnswer.text.split("\n\n");
+    if (!onPage(main, name) || !answer.every((p) => onPage(main, p))) {
       return `has an FAQ in its JSON-LD that is not on the page: "${name}"`;
+    }
+  }
+  for (const { q } of contentForPath(route)?.faq ?? []) {
+    if (!faq.some((f) => f.name === q)) {
+      return `has a page file whose FAQ question is missing from its JSON-LD: "${q}"`;
+    }
+  }
+  return null;
+}
+
+/** Checks that a page file's intro and FAQ are in the rendered HTML. */
+function findPageContentProblem(main: string, route: string): string | null {
+  const content = contentForPath(route);
+  if (!content) return null;
+  for (const text of content.intro ?? []) {
+    if (!onPage(main, text)) return `has a page file whose intro is not on the page: "${text}"`;
+  }
+  for (const { q, a } of content.faq ?? []) {
+    if (!onPage(main, q)) {
+      return `has a page file whose FAQ question is not on the page: "${q}"`;
+    }
+    for (const text of a) {
+      if (!onPage(main, text))
+        return `has a page file whose FAQ answer is not on the page: "${text}"`;
     }
   }
   return null;
 }
 
 /** Returns what is wrong with a rendered page, or null if it is fit to publish. */
-function findProblem(body: string, outDir: string): string | null {
+function findProblem(body: string, outDir: string, route: string): string | null {
   const main = /<main[\s>][\s\S]*<\/main>/.exec(body)?.[0];
   if (!main) return "has no <main>";
   if (main.includes("data-not-found")) {
@@ -116,7 +144,7 @@ function findProblem(body: string, outDir: string): string | null {
     if (!fs.existsSync(path.join(outDir, url)))
       return `references ${url}, which is not in the build`;
   }
-  return findJsonLdProblem(body, main);
+  return findPageContentProblem(main, route) ?? findJsonLdProblem(body, main, route);
 }
 
 /** Builds src/entry-server.tsx to a temporary folder and loads its render(). */
@@ -173,7 +201,7 @@ export function prerenderMeta(): Plugin {
         } catch (err) {
           throw new Error(`prerender-meta: ${route} threw while rendering: ${err}`, { cause: err });
         }
-        const problem = findProblem(body, outDir);
+        const problem = findProblem(body, outDir, route);
         if (problem) throw new Error(`prerender-meta: ${route} ${problem}.`);
 
         // Replacement functions, because the copy contains dollar signs and

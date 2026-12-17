@@ -14,6 +14,7 @@ import NewsletterForm from "@/components/site/NewsletterForm";
 import PostDate from "@/components/site/PostDate";
 import { affiliations, clientQuotes, posts, pressLogos } from "@/data/site";
 import heroPortrait from "@/assets/jForemanLI.jpeg";
+import { PageIntro } from "@/components/site/PageContent";
 
 const practices = [
   {
@@ -57,9 +58,9 @@ const Home = () => (
           <h1 className="m-0 mb-[22px] text-balance font-display text-[38px] font-semibold leading-[1.04] tracking-[-0.03em] text-white md:text-[52px] lg:text-[62px]">
             Representation built to go the distance.
           </h1>
-          <p className="m-0 mb-[34px] max-w-[520px] text-[16px] font-light leading-[1.65] text-white/[0.78] md:text-[17px]">
+          <PageIntro className="m-0 mb-[34px] max-w-[520px] text-[16px] font-light leading-[1.65] text-white/[0.78] md:text-[17px]">
             Protecting People. Building the Future.
-          </p>
+          </PageIntro>
           <div className="flex flex-wrap gap-3">
             <PrimaryButton to="/contact" tone="dark">
               Work With Me

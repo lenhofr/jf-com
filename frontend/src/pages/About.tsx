@@ -2,6 +2,7 @@ import { Eyebrow, ImageSlot, PrimaryButton } from "@/components/site/ui";
 import { RoleTile, StatementPanel } from "@/components/site/art";
 import { clientQuotes, milestones, team } from "@/data/site";
 import headshot from "@/assets/portrait-headshot.jpg";
+import { PageIntro } from "@/components/site/PageContent";
 
 const About = () => (
   <>
@@ -13,10 +14,10 @@ const About = () => (
         <h1 className="m-0 mb-5 max-w-[820px] text-balance font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-white md:text-[46px] lg:text-[54px]">
           Helping ambitious people protect what they are building.
         </h1>
-        <p className="m-0 max-w-[560px] text-[16px] font-light leading-[1.65] text-white/[0.72] md:text-[17px]">
+        <PageIntro className="m-0 max-w-[560px] text-[16px] font-light leading-[1.65] text-white/[0.72] md:text-[17px]">
           Someone you can trust advising you through the biggest decisions of your life. Helping
           mitigate the risk and maximize the reward.
-        </p>
+        </PageIntro>
       </div>
     </section>
 
