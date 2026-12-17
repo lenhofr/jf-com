@@ -5,6 +5,7 @@ import NewsletterForm from "@/components/site/NewsletterForm";
 import PostDate from "@/components/site/PostDate";
 import { posts, postCategories } from "@/data/site";
 import { cn } from "@/lib/utils";
+import { PageIntro } from "@/components/site/PageContent";
 
 const PAGE_SIZE = 6;
 
@@ -33,9 +34,9 @@ const Blog = () => {
             <h1 className="m-0 mb-[18px] text-balance font-display text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-white md:text-[40px] lg:text-[46px]">
               Writing about the business, not the highlights.
             </h1>
-            <p className="m-0 mb-7 text-base font-light leading-[1.65] text-white/[0.72]">
+            <PageIntro className="m-0 mb-7 text-base font-light leading-[1.65] text-white/[0.72]">
               Everything I publish, in one place.
-            </p>
+            </PageIntro>
             <PrimaryButton to="/contact" tone="dark">
               Get in Touch
             </PrimaryButton>

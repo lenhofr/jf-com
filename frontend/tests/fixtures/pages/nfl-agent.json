@@ -1,0 +1,4 @@
+{
+  "route": "/nfl-agent",
+  "faq": [{ "q": "Fixture question for a page that already has an FAQ?", "a": "Fixture answer." }]
+}

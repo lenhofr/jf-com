@@ -6,6 +6,7 @@ import { metaForPath } from "@/data/seo";
 import { applyPageMeta } from "@/lib/page-meta";
 import { structuredDataJson } from "@/lib/structured-data";
 import PostDate from "./PostDate";
+import { PageFaq } from "./PageContent";
 
 const SiteLayout = () => {
   const { pathname } = useLocation();
@@ -27,6 +28,7 @@ const SiteLayout = () => {
       <SiteHeader />
       <main className="flex-1">
         <Outlet />
+        <PageFaq />
         {lastReviewed && (
           <p className="m-0 bg-white py-5 text-center text-[11.5px] leading-none text-grey-muted">
             Last reviewed <PostDate date={lastReviewed} />

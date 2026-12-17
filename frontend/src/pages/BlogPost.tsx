@@ -6,6 +6,8 @@ import NewsletterForm from "@/components/site/NewsletterForm";
 import PostDate from "@/components/site/PostDate";
 import { person, posts } from "@/data/site";
 import NotFound from "./NotFound";
+import { splitFirstParagraph } from "@/components/site/PageContent";
+import { contentForPath } from "@/data/seo";
 
 /**
  * The CMS preview pane hand-mirrors this component's markup and class lists in
@@ -28,6 +30,10 @@ const BlogPost = () => {
   // posts is sorted newest first, so the next entry is the older one.
   const older = posts[index + 1];
   const newer = posts[index - 1];
+  // An approved "intro" in content/pages/blog/<slug>.json replaces the first
+  // paragraph. It is plain text, so it is rendered as text, not as markdown.
+  const intro = contentForPath(`/blog/${post.slug}`)?.intro;
+  const split = intro ? splitFirstParagraph(post.body) : null;
 
   return (
     <>
@@ -94,7 +100,17 @@ const BlogPost = () => {
               prose-li:text-grey-body
               prose-img:w-full"
           >
-            <ReactMarkdown>{post.body}</ReactMarkdown>
+            {intro ? (
+              <>
+                {split?.before && <ReactMarkdown>{split.before}</ReactMarkdown>}
+                {intro.map((text, i) => (
+                  <p key={i}>{text}</p>
+                ))}
+                <ReactMarkdown>{split ? split.after : post.body}</ReactMarkdown>
+              </>
+            ) : (
+              <ReactMarkdown>{post.body}</ReactMarkdown>
+            )}
           </div>
 
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.12] pt-7">

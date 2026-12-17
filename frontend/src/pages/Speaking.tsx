@@ -2,6 +2,7 @@ import { ArrowLink, Eyebrow, HeroPhoto, PrimaryButton } from "@/components/site/
 import { FactList, StatementPanel } from "@/components/site/art";
 import { events, pressLogos, speakingFormats, speakingQuotes } from "@/data/site";
 import panelPhoto from "@/assets/photo-speaking-panel.jpg";
+import { PageIntro } from "@/components/site/PageContent";
 
 const infoBoxes = [
   {
@@ -28,10 +29,10 @@ const Speaking = () => (
           <h1 className="m-0 mb-5 text-balance font-display text-[34px] font-semibold leading-[1.06] tracking-[-0.03em] text-white md:text-[46px] lg:text-[54px]">
             Ideas Worth Sharing.
           </h1>
-          <p className="m-0 max-w-[520px] text-[16px] font-light leading-[1.65] text-white/75 md:text-[16.5px]">
+          <PageIntro className="m-0 max-w-[520px] text-[16px] font-light leading-[1.65] text-white/75 md:text-[16.5px]">
             I challenge audiences to think critically about{" "}
             <strong className="font-semibold">what comes next.</strong>
-          </p>
+          </PageIntro>
         </div>
       </div>
     </section>

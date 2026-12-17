@@ -5,16 +5,18 @@
   "type": "module",
   "scripts": {
     "generate:posts": "node scripts/generate-posts.mjs",
-    "predev": "npm run generate:posts",
+    "generate:pages": "node scripts/generate-pages.mjs",
+    "predev": "npm run generate:posts && npm run generate:pages",
     "dev": "vite",
-    "prebuild": "npm run generate:posts",
+    "prebuild": "npm run generate:posts && npm run generate:pages",
     "build": "vite build",
-    "prebuild:dev": "npm run generate:posts",
+    "prebuild:dev": "npm run generate:posts && npm run generate:pages",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:pages": "node --test tests/page-content.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

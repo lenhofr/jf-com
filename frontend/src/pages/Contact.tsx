@@ -2,6 +2,7 @@ import { Eyebrow, FaqList } from "@/components/site/ui";
 import ContactForm from "@/components/site/ContactForm";
 import { contact, contactFaqs } from "@/data/site";
 import kentuckyLandscape from "@/assets/hero-kentucky.jpg";
+import { PageIntro } from "@/components/site/PageContent";
 
 const Contact = () => (
   <>
@@ -13,10 +14,10 @@ const Contact = () => (
         <h1 className="m-0 mx-auto mb-5 max-w-[700px] text-balance font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-white md:text-[44px] lg:text-[52px]">
           Tell me what you're working through.
         </h1>
-        <p className="m-0 mx-auto max-w-[520px] text-base font-light leading-[1.7] text-white/[0.72] md:text-[16.5px]">
+        <PageIntro className="m-0 mx-auto max-w-[520px] text-base font-light leading-[1.7] text-white/[0.72] md:text-[16.5px]">
           A contract, a representation question, or a strategic legal need. I'll review it
           personally and follow up. Response times vary based on active matters.
-        </p>
+        </PageIntro>
       </div>
     </section>
 

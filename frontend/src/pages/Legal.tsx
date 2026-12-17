@@ -1,5 +1,6 @@
 import { Eyebrow, ImageSlot, PrimaryButton } from "@/components/site/ui";
 import legalPortrait from "@/assets/portrait-legal-suit.jpg";
+import { PageIntro } from "@/components/site/PageContent";
 
 const Legal = () => (
   <section className="border-b border-black/[0.09] bg-grey-50 py-16 md:py-[92px]">
@@ -10,13 +11,13 @@ const Legal = () => (
           Legal guidance matters most when the decisions are difficult, the consequences are
           significant, and there is no clear path forward.
         </h1>
-        <p className="m-0 mb-[34px] max-w-[560px] text-[16px] font-light leading-[1.7] text-grey-dark md:text-[16.5px]">
+        <PageIntro className="m-0 mb-[34px] max-w-[560px] text-[16px] font-light leading-[1.7] text-grey-dark md:text-[16.5px]">
           Whether protecting someone's rights or helping a business prepare for what's next, the
           objective remains the same:{" "}
           <strong className="font-semibold text-charcoal-900">
             understand the problem, evaluate the risks, and make the next decision count.
           </strong>
-        </p>
+        </PageIntro>
         <PrimaryButton href="https://www.nkylawyers.com/attorney/foreman-jesse-lloyd/" external>
           Learn More About Legal Here
         </PrimaryButton>

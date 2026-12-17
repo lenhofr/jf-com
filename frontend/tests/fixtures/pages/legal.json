@@ -1,0 +1,18 @@
+{
+  "route": "/legal",
+  "title": "Kentucky Legal Counsel | Test Fixture",
+  "description": "A test description for the fixture's legal page & nothing else.",
+  "intro": "Fixture intro, first paragraph: Kentucky's courts & \"quotes\".\n\nFixture intro, second paragraph.",
+  "faq": [
+    {
+      "q": "Fixture question one: what's covered?",
+      "a": "Fixture answer one, first paragraph.\n\nFixture answer one, second paragraph."
+    },
+    { "q": "Fixture question two?", "a": "Fixture answer two & more." }
+  ],
+  "source": {
+    "proposalId": "fixture-legal",
+    "approvedBy": "Fixture Approver",
+    "approvedAt": "2026-12-18T15:04:05.000Z"
+  }
+}
