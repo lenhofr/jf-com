@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
-import { metaForPath } from "@/data/seo";
+import { guideForPath, metaForPath } from "@/data/seo";
 import { applyPageMeta } from "@/lib/page-meta";
 import { structuredDataJson } from "@/lib/structured-data";
 import PostDate from "./PostDate";
@@ -11,7 +11,8 @@ import { PageFaq } from "./PageContent";
 const SiteLayout = () => {
   const { pathname } = useLocation();
   const firstLoad = useRef(true);
-  const { lastReviewed } = metaForPath(pathname);
+  // A guide shows its review date at the top, with the reviewer's name.
+  const lastReviewed = guideForPath(pathname) ? undefined : metaForPath(pathname).lastReviewed;
   const jsonLd = structuredDataJson(pathname);
 
   // Each nav item is a full page in this design, so start every one at the top.

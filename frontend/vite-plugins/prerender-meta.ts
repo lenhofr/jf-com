@@ -5,6 +5,7 @@ import { build, type Plugin, type ResolvedConfig } from "vite";
 import {
   DEFAULT_IMAGE,
   contentForPath,
+  guideForPath,
   metaForPath,
   prerenderRoutes,
   publishedPosts,
@@ -105,6 +106,33 @@ function findJsonLdProblem(body: string, main: string, route: string): string | 
       return `has a page file whose FAQ question is missing from its JSON-LD: "${q}"`;
     }
   }
+  for (const { q } of guideForPath(route)?.faq ?? []) {
+    if (!faq.some((f) => f.name === q)) {
+      return `is a guide whose FAQ question is missing from its JSON-LD: "${q}"`;
+    }
+  }
+  return null;
+}
+
+/** Checks that a guide's whole text, H1 and FAQ included, is in the rendered HTML. */
+function findGuideProblem(main: string, route: string): string | null {
+  const guide = guideForPath(route);
+  if (!guide) return null;
+  const h1 = /<h1[^>]*>[\s\S]*?<\/h1>/.exec(main)?.[0] ?? "";
+  if (!onPage(h1, guide.title)) return `is a guide whose title is not its <h1>: "${guide.title}"`;
+  const texts = [
+    ...guide.intro,
+    ...guide.sections.flatMap(({ heading, body }) => [heading, ...body]),
+  ];
+  for (const text of texts) {
+    if (!onPage(main, text)) return `is a guide whose text is not on the page: "${text}"`;
+  }
+  for (const { q, a } of guide.faq) {
+    if (!onPage(main, q)) return `is a guide whose FAQ question is not on the page: "${q}"`;
+    for (const text of a) {
+      if (!onPage(main, text)) return `is a guide whose FAQ answer is not on the page: "${text}"`;
+    }
+  }
   return null;
 }
 
@@ -144,7 +172,11 @@ function findProblem(body: string, outDir: string, route: string): string | null
     if (!fs.existsSync(path.join(outDir, url)))
       return `references ${url}, which is not in the build`;
   }
-  return findPageContentProblem(main, route) ?? findJsonLdProblem(body, main, route);
+  return (
+    findPageContentProblem(main, route) ??
+    findGuideProblem(main, route) ??
+    findJsonLdProblem(body, main, route)
+  );
 }
 
 /** Builds src/entry-server.tsx to a temporary folder and loads its render(). */
@@ -217,6 +249,8 @@ export function prerenderMeta(): Plugin {
       }
 
       const lastmod = (route: string) => {
+        const guide = guideForPath(route);
+        if (guide) return guide.lastReviewed;
         const post = publishedPosts.find((p) => `/blog/${p.slug}` === route);
         return (post?.updated ?? post?.date)?.slice(0, 10);
       };

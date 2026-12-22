@@ -152,6 +152,13 @@ const MONTHS = [
  * format here without changing it there makes the preview disagree with the live
  * site — silently, and only visible to whoever is writing the post.
  */
+/** An ISO date as "December 21, 2026". For a guide's review date, where the day matters. */
+export function formatFullDate(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  const month = match && MONTHS[Number(match[2]) - 1];
+  return month ? `${month} ${Number(match[3])}, ${match[1]}` : iso;
+}
+
 export function formatPostDate(iso: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   if (!match) return iso;

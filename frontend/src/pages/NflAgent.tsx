@@ -10,6 +10,7 @@ import { FactList, StatementPanel } from "@/components/site/art";
 import { clientQuotes, credentials, nflFaqs, nflServices } from "@/data/site";
 import eventPhoto from "@/assets/photo-adidas-event.jpg";
 import { PageIntro } from "@/components/site/PageContent";
+import { GuideList } from "@/components/site/Guides";
 
 const NflAgent = () => (
   <>
@@ -94,6 +95,8 @@ const NflAgent = () => (
         <FaqList items={nflFaqs} className="mx-auto grid max-w-[940px] gap-x-8 md:grid-cols-2" />
       </div>
     </section>
+
+    <GuideList section="nfl-agent" className="border-t border-black/[0.09]" />
 
     <section className="on-dark bg-charcoal-900 py-16 text-center md:py-[88px]">
       <div className="site-container">

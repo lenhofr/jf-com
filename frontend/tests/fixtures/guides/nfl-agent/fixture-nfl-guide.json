@@ -1,0 +1,14 @@
+{
+  "route": "/nfl-agent/fixture-nfl-guide",
+  "title": "Fixture NFL Agent Guide",
+  "description": "A test description for the fixture NFL agent guide.",
+  "intro": "Fixture NFL guide intro paragraph.",
+  "sections": [{ "heading": "Fixture NFL section", "body": "Fixture NFL section body." }],
+  "faq": [{ "q": "Fixture NFL guide question?", "a": "Fixture NFL guide answer." }],
+  "lastReviewed": "2026-12-01",
+  "source": {
+    "proposalId": "fixture-nfl-proposal",
+    "approvedBy": "Fixture Approver",
+    "approvedAt": "2026-12-01T15:04:05.000Z"
+  }
+}

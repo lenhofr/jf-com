@@ -7,6 +7,10 @@ Source of truth for site content that isn't page copy. Today that's
 file per page, written by Barrister Booster's review portal. It may not exist
 yet; see [docs/page-content.md](../docs/page-content.md).
 
+`content/guides/` holds guides, evergreen pages at `/legal/<slug>` and
+`/nfl-agent/<slug>`, one JSON file each, also written by Barrister Booster. It
+may not exist yet; see [docs/guides.md](../docs/guides.md).
+
 `content/blog/` is the folder Decap CMS's GitHub backend commits into (see
 `frontend/public/admin/config.yml`), so it lives at the repo root rather than
 under `frontend/`. This README deliberately sits one level

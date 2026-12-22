@@ -177,3 +177,192 @@ collections:
         hint: >-
           Raw HTML is not rendered — it appears as literal text on the page, and
           HTML comments are stripped at build time.
+
+  # Guides (two collections, one per section folder): evergreen pages under a
+  # practice area, one JSON file each. The file format is a contract with
+  # Barrister Booster, which creates them (see docs/guides.md), so these fields
+  # must match KEYS and the rules in frontend/scripts/generate-guides.mjs. The
+  # CMS only corrects guides. It can't create one (the route must match the file
+  # name, which Decap would take from a slug field the contract doesn't have)
+  # or delete one (Decap deletes straight on main, which deploys unreviewed).
+  - name: "guides-legal"
+    label: "Guides: Legal"
+    label_singular: "Legal guide"
+    description: >-
+      Guides appear at /legal/<slug> and in the Guides list on /legal.
+      Correct a guide here; saving opens a pull request for review, and nothing
+      reaches the live site until it is merged. New guides come from Barrister
+      Booster.
+    folder: "content/guides/legal"
+    format: "json"
+    extension: "json"
+    create: false
+    delete: false
+    identifier_field: "title"
+    summary: "{{fields.title}}"
+    fields:
+      - label: "Route"
+        name: "route"
+        widget: "string"
+        hint: >-
+          The guide's address. Don't change it: it must match the file's name,
+          and the build fails if it doesn't.
+        pattern:
+          [
+            "^/legal/[a-z0-9-]{1,80}$",
+            "/legal/ followed by lower-case letters, digits and hyphens (at most 80)",
+          ]
+
+      - label: "Title"
+        name: "title"
+        widget: "string"
+        hint: "The heading at the top of the guide, and the browser tab and search result title."
+
+      - label: "Description"
+        name: "description"
+        widget: "text"
+        hint: "One or two sentences. Shown in the Guides list, and in search results and link previews."
+
+      - label: "Intro"
+        name: "intro"
+        widget: "text"
+        hint: "Plain text: no formatting or HTML. Leave a blank line between paragraphs."
+
+      - label: "Sections"
+        name: "sections"
+        widget: "list"
+        required: false
+        max: 20
+        summary: "{{fields.heading}}"
+        fields:
+          - { label: "Heading", name: "heading", widget: "string" }
+          - label: "Text"
+            name: "body"
+            widget: "text"
+            hint: "Plain text. Leave a blank line between paragraphs."
+
+      - label: "Frequently asked questions"
+        name: "faq"
+        widget: "list"
+        required: false
+        max: 20
+        summary: "{{fields.q}}"
+        fields:
+          - { label: "Question", name: "q", widget: "string" }
+          - label: "Answer"
+            name: "a"
+            widget: "text"
+            hint: "Plain text. Leave a blank line between paragraphs."
+
+      - label: "Last reviewed"
+        name: "lastReviewed"
+        widget: "datetime"
+        format: "YYYY-MM-DD"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        picker_utc: true
+        hint: >-
+          The date an attorney approved this text. Shown on the guide as "Last
+          reviewed by Jesse L. Foreman, Esq. on …". Change it only when the text
+          has been reviewed again.
+
+      - label: "Source"
+        name: "source"
+        widget: "object"
+        collapsed: true
+        hint: "Where the text came from. Never shown on the site; leave it as it is."
+        fields:
+          - { label: "Proposal", name: "proposalId", widget: "string" }
+          - { label: "Approved by", name: "approvedBy", widget: "string" }
+          - { label: "Approved at", name: "approvedAt", widget: "string" }
+
+  - name: "guides-nfl-agent"
+    label: "Guides: The NFL Agent"
+    label_singular: "The NFL Agent guide"
+    description: >-
+      Guides appear at /nfl-agent/<slug> and in the Guides list on /nfl-agent.
+      Correct a guide here; saving opens a pull request for review, and nothing
+      reaches the live site until it is merged. New guides come from Barrister
+      Booster.
+    folder: "content/guides/nfl-agent"
+    format: "json"
+    extension: "json"
+    create: false
+    delete: false
+    identifier_field: "title"
+    summary: "{{fields.title}}"
+    fields:
+      - label: "Route"
+        name: "route"
+        widget: "string"
+        hint: >-
+          The guide's address. Don't change it: it must match the file's name,
+          and the build fails if it doesn't.
+        pattern:
+          [
+            "^/nfl-agent/[a-z0-9-]{1,80}$",
+            "/nfl-agent/ followed by lower-case letters, digits and hyphens (at most 80)",
+          ]
+
+      - label: "Title"
+        name: "title"
+        widget: "string"
+        hint: "The heading at the top of the guide, and the browser tab and search result title."
+
+      - label: "Description"
+        name: "description"
+        widget: "text"
+        hint: "One or two sentences. Shown in the Guides list, and in search results and link previews."
+
+      - label: "Intro"
+        name: "intro"
+        widget: "text"
+        hint: "Plain text: no formatting or HTML. Leave a blank line between paragraphs."
+
+      - label: "Sections"
+        name: "sections"
+        widget: "list"
+        required: false
+        max: 20
+        summary: "{{fields.heading}}"
+        fields:
+          - { label: "Heading", name: "heading", widget: "string" }
+          - label: "Text"
+            name: "body"
+            widget: "text"
+            hint: "Plain text. Leave a blank line between paragraphs."
+
+      - label: "Frequently asked questions"
+        name: "faq"
+        widget: "list"
+        required: false
+        max: 20
+        summary: "{{fields.q}}"
+        fields:
+          - { label: "Question", name: "q", widget: "string" }
+          - label: "Answer"
+            name: "a"
+            widget: "text"
+            hint: "Plain text. Leave a blank line between paragraphs."
+
+      - label: "Last reviewed"
+        name: "lastReviewed"
+        widget: "datetime"
+        format: "YYYY-MM-DD"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        picker_utc: true
+        hint: >-
+          The date an attorney approved this text. Shown on the guide as "Last
+          reviewed by Jesse L. Foreman, Esq. on …". Change it only when the text
+          has been reviewed again.
+
+      - label: "Source"
+        name: "source"
+        widget: "object"
+        collapsed: true
+        hint: "Where the text came from. Never shown on the site; leave it as it is."
+        fields:
+          - { label: "Proposal", name: "proposalId", widget: "string" }
+          - { label: "Approved by", name: "approvedBy", widget: "string" }
+          - { label: "Approved at", name: "approvedAt", widget: "string" }

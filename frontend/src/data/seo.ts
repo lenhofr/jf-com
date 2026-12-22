@@ -13,6 +13,7 @@
 
 import generatedPosts from "./posts.generated.json";
 import generatedPages from "./pages.generated.json";
+import generatedGuides from "./guides.generated.json";
 
 export const SITE_URL = "https://jesseforeman.com";
 export const SITE_NAME = "Jesse L. Foreman, Esq.";
@@ -105,9 +106,51 @@ export function postMeta(post: GeneratedPost): PageMeta {
   };
 }
 
+/**
+ * Evergreen guides under a practice area, from content/guides/, checked and
+ * written by scripts/generate-guides.mjs, newest "lastReviewed" first. The text
+ * is plain, paragraphs already split, and must only ever be rendered as text.
+ * See docs/guides.md.
+ */
+export type Guide = {
+  route: string;
+  /** The section page's route without its slash: "legal" or "nfl-agent". */
+  section: GuideSection;
+  slug: string;
+  title: string;
+  description: string;
+  intro: string[];
+  sections: { heading: string; body: string[] }[];
+  faq: { q: string; a: string[] }[];
+  /** ISO date the attorney approved the text. */
+  lastReviewed: string;
+};
+
+export type GuideSection = "legal" | "nfl-agent";
+
+/** The section pages' names, as the site's navigation shows them. */
+export const guideSectionNames: Record<GuideSection, string> = {
+  legal: "Legal",
+  "nfl-agent": "The NFL Agent",
+};
+
+export const guides = generatedGuides as Guide[];
+
+/** The guide at a path, if there is one. */
+export function guideForPath(pathname: string): Guide | undefined {
+  const route = routeFor(pathname);
+  return guides.find((g) => g.route === route);
+}
+
+/** A section's guides, newest "lastReviewed" first. */
+export function guidesForSection(section: GuideSection): Guide[] {
+  return guides.filter((g) => g.section === section);
+}
+
 /** Every route the build prerenders and lists in sitemap.xml. */
 export const prerenderRoutes = [
   ...Object.keys(pageMeta),
+  ...guides.map((g) => g.route),
   ...publishedPosts.map((p) => `/blog/${p.slug}`),
 ];
 
@@ -142,6 +185,14 @@ export function contentForPath(pathname: string): PageContent | undefined {
 
 function baseMeta(path: string): PageMeta {
   if (pageMeta[path]) return pageMeta[path];
+  const guide = guides.find((g) => g.route === path);
+  if (guide) {
+    return {
+      title: `${guide.title} | ${SITE_NAME}`,
+      description: guide.description,
+      lastReviewed: guide.lastReviewed,
+    };
+  }
   const slug = /^\/blog\/([^/]+)$/.exec(path)?.[1];
   const post = slug && publishedPosts.find((p) => p.slug === slug);
   return post ? postMeta(post) : HOME;

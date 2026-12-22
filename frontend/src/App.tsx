@@ -13,6 +13,7 @@ import Speaking from "./pages/Speaking";
 import Insights from "./pages/Insights";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
+import Guide from "./pages/Guide";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 
@@ -34,6 +35,9 @@ const App = () => (
           <Route path="/about" element={<About />} />
           <Route path="/nfl-agent" element={<NflAgent />} />
           <Route path="/legal" element={<Legal />} />
+          {/* Guides, from content/guides/. An unknown slug renders NotFound. */}
+          <Route path="/legal/:slug" element={<Guide />} />
+          <Route path="/nfl-agent/:slug" element={<Guide />} />
           <Route path="/entrepreneur" element={<Entrepreneur />} />
           <Route path="/speaking" element={<Speaking />} />
           <Route path="/insights" element={<Insights />} />
