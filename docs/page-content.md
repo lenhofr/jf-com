@@ -2,7 +2,9 @@
 
 Approved copy changes for the site's pages, one small JSON file per page. Barrister Booster's review portal writes them: an attorney approves the exact text there, and the portal opens a pull request that adds or edits one file in `content/pages/`. **Those pull requests only ever touch `content/pages/`**, never the site's code or design. Merging one deploys it, like any merge to `main`.
 
-No file means the page is exactly as it is in the code. Today there are none.
+No file means the page is exactly as it is in the code.
+
+New pages are different: Barrister Booster adds those as guides under `/legal` and `/nfl-agent`, one file each in `content/guides/`. See [guides.md](guides.md). Its pull requests only ever touch `content/pages/` and `content/guides/`.
 
 Barrister Booster's code depends on this format, so don't rename anything. Its copy of this contract is `docs/handoffs/jf-com-page-content.md` in the barrister-booster repo.
 

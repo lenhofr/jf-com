@@ -1,0 +1,26 @@
+{
+  "route": "/legal/fixture-legal-guide",
+  "title": "Fixture Legal Guide: what's covered & \"why\"",
+  "description": "A test description for the fixture legal guide & nothing else.",
+  "intro": "Fixture guide intro, first paragraph: fees are < 3%.\n\nFixture guide intro,\nsecond paragraph.",
+  "sections": [
+    {
+      "heading": "Fixture section one",
+      "body": "Fixture section one, first paragraph.\n\nFixture section one, second paragraph."
+    },
+    { "heading": "Fixture section two & more", "body": "Fixture section two body." }
+  ],
+  "faq": [
+    {
+      "q": "Fixture guide question one: what's next?",
+      "a": "Fixture guide answer one, first paragraph.\n\nFixture guide answer one, second paragraph."
+    },
+    { "q": "Fixture guide question two?", "a": "Fixture guide answer two." }
+  ],
+  "lastReviewed": "2026-12-21",
+  "source": {
+    "proposalId": "fixture-guide-proposal",
+    "approvedBy": "Fixture Approver",
+    "approvedAt": "2026-12-21T15:04:05.000Z"
+  }
+}

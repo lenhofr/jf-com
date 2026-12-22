@@ -43,7 +43,7 @@ const fail = (message) => {
  * The static routes are the keys of pageMeta in seo.ts. Read them from there,
  * like generate-posts reads postCategories from site.ts, so there is one list.
  */
-function readStaticRoutes() {
+export function readStaticRoutes() {
   let source;
   try {
     source = fs.readFileSync(seoTsPath, "utf8");
@@ -62,7 +62,7 @@ function readStaticRoutes() {
 }
 
 /** Published posts only: a draft has no page. */
-function readPostRoutes() {
+export function readPostRoutes() {
   try {
     const posts = JSON.parse(fs.readFileSync(postsPath, "utf8"));
     return posts.map((p) => `/blog/${p.slug}`);
@@ -76,7 +76,7 @@ export function fileForRoute(route) {
   return route === "/" ? "home.json" : `${route.slice(1)}.json`;
 }
 
-function listJsonFiles(dir) {
+export function listJsonFiles(dir) {
   return fs
     .readdirSync(dir, { withFileTypes: true, recursive: true })
     .filter((e) => e.isFile() && e.name.endsWith(".json"))
@@ -90,7 +90,7 @@ function listJsonFiles(dir) {
 }
 
 /** Plain text, with a blank line between paragraphs. Whitespace inside one is collapsed. */
-function paragraphs(text) {
+export function paragraphs(text) {
   return text
     .split(/\n[ \t]*\n/)
     .map((p) => p.replace(/\s+/g, " ").trim())
@@ -98,7 +98,7 @@ function paragraphs(text) {
 }
 
 /** Every string in a value, with where it is, for the text rules. */
-function strings(value, where) {
+export function strings(value, where) {
   if (typeof value === "string") return [[where, value]];
   if (Array.isArray(value)) return value.flatMap((v, i) => strings(v, `${where}[${i}]`));
   if (value && typeof value === "object") {
@@ -107,7 +107,7 @@ function strings(value, where) {
   return [];
 }
 
-function checkKeys(object, allowed, where, errors) {
+export function checkKeys(object, allowed, where, errors) {
   for (const key of Object.keys(object)) {
     if (!allowed.includes(key)) {
       errors.push(
@@ -117,7 +117,28 @@ function checkKeys(object, allowed, where, errors) {
   }
 }
 
-const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+export const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+/**
+ * The text rules for every string in a file: no unfilled "[VERIFY" placeholder
+ * and no HTML. Checked on the parsed text, so "\u003c" can't get around them.
+ * scripts/generate-guides.mjs uses this too.
+ */
+export function checkText(data, say) {
+  for (const [where, text] of strings(data, "")) {
+    if (/\[VERIFY/i.test(text)) {
+      say(
+        `${where} contains "[VERIFY", a fact still waiting to be checked. It must never go live.`,
+      );
+    }
+    const tag = /<[a-zA-Z/!]/.exec(text);
+    if (tag) {
+      say(
+        `${where} contains "${text.slice(tag.index, tag.index + 12)}…". Page text can't contain HTML.`,
+      );
+    }
+  }
+}
 
 /** Returns the page's entry for the generated file, or null after recording errors. */
 export function readPage(file, raw, routes) {
@@ -193,20 +214,7 @@ export function readPage(file, raw, routes) {
     }
   }
 
-  // Checked on the parsed text, so "\u003c" can't get around them.
-  for (const [where, text] of strings(data, "")) {
-    if (/\[VERIFY/i.test(text)) {
-      say(
-        `${where} contains "[VERIFY", a fact still waiting to be checked. It must never go live.`,
-      );
-    }
-    const tag = /<[a-zA-Z/!]/.exec(text);
-    if (tag) {
-      say(
-        `${where} contains "${text.slice(tag.index, tag.index + 12)}…". Page text can't contain HTML.`,
-      );
-    }
-  }
+  checkText(data, say);
 
   if (errors.length > 0) return { errors };
 

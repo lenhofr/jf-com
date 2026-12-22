@@ -39,6 +39,14 @@ export function PageFaq() {
   const { pathname } = useLocation();
   const faq = contentForPath(pathname)?.faq;
   if (!faq) return null;
+  return <FaqSection faq={faq} />;
+}
+
+/**
+ * "Frequently asked questions" with every answer visible, for a page file's FAQ
+ * and a guide's (src/pages/Guide.tsx). Plain text only.
+ */
+export function FaqSection({ faq }: { faq: { q: string; a: string[] }[] }) {
   return (
     <section className="border-t border-black/[0.09] bg-white py-16 md:py-[84px]">
       <div className="site-container">

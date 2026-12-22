@@ -1,0 +1,12 @@
+{
+  "route": "/legal/fixture-older-guide",
+  "title": "Fixture Older Legal Guide",
+  "description": "An older fixture guide, listed after the newer one.",
+  "intro": "Fixture older guide intro. It has no sections and no FAQ, which is allowed.",
+  "lastReviewed": "2026-11-02",
+  "source": {
+    "proposalId": "fixture-older-proposal",
+    "approvedBy": "Fixture Approver",
+    "approvedAt": "2026-11-02T15:04:05.000Z"
+  }
+}

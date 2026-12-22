@@ -6,17 +6,19 @@
   "scripts": {
     "generate:posts": "node scripts/generate-posts.mjs",
     "generate:pages": "node scripts/generate-pages.mjs",
-    "predev": "npm run generate:posts && npm run generate:pages",
+    "generate:guides": "node scripts/generate-guides.mjs",
+    "predev": "npm run generate:posts && npm run generate:pages && npm run generate:guides",
     "dev": "vite",
-    "prebuild": "npm run generate:posts && npm run generate:pages",
+    "prebuild": "npm run generate:posts && npm run generate:pages && npm run generate:guides",
     "build": "vite build",
-    "prebuild:dev": "npm run generate:posts && npm run generate:pages",
+    "prebuild:dev": "npm run generate:posts && npm run generate:pages && npm run generate:guides",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "preview": "vite preview",
-    "test:pages": "node --test tests/page-content.test.mjs"
+    "test:pages": "node --test tests/page-content.test.mjs",
+    "test:guides": "node --test tests/guides.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

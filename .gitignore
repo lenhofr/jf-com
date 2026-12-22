@@ -7,6 +7,7 @@ frontend/.env
 # Build artifact — regenerated from content/blog/*.md by the prebuild hook.
 frontend/src/data/posts.generated.json
 frontend/src/data/pages.generated.json
+frontend/src/data/guides.generated.json
 
 .terraform/
 *.tfstate
