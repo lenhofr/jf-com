@@ -1,0 +1,23 @@
+{
+  "route": "/blog",
+  "title": "Sports Law, NIL & Business Blog | Jesse L. Foreman, Esq.",
+  "faq": [
+    {
+      "q": "Who writes the articles on this blog?",
+      "a": "Jesse L. Foreman writes every post. He is a Kentucky-licensed attorney who handles personal injury cases, represents NFL players, and advises entrepreneurs and student-athletes. His writing comes from that work directly."
+    },
+    {
+      "q": "Is anything on this blog legal advice?",
+      "a": "No. The articles here are general information only and do not create an attorney-client relationship. For guidance on a specific matter — an injury claim, an NIL deal, or a business question — contact Jesse at info@jesseforeman.com or (859) 880-8801."
+    },
+    {
+      "q": "What does NIL mean for college athletes?",
+      "a": "NIL stands for name, image, and likeness. College athletes can now earn money from endorsements, sponsorships, and other deals built around their NIL. The rules are still evolving, the contracts can be complex, and getting legal guidance before signing anything helps protect both eligibility and earning potential."
+    }
+  ],
+  "source": {
+    "proposalId": "2026-12-29-fix-4-blog",
+    "approvedBy": "Rob Lenhof (Barrister Booster)",
+    "approvedAt": "2026-12-29T20:02:47.138Z"
+  }
+}
