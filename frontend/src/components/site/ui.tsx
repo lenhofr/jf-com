@@ -225,12 +225,15 @@ export function ImageSlot({
  */
 export function HeroPhoto({
   src,
+  alt = "",
   className = "w-[52%]",
   imgClassName,
   scrim = "bg-gradient-to-r from-charcoal-900 via-black/45 to-transparent",
   children,
 }: {
   src: string;
+  /** Leave it out for a photo that only decorates the page: screen readers then skip it. */
+  alt?: string;
   className?: string;
   imgClassName?: string;
   scrim?: string;
@@ -240,8 +243,8 @@ export function HeroPhoto({
     <div className={cn("absolute inset-y-0 right-0 hidden md:block", className)}>
       <img
         src={src}
-        alt=""
-        aria-hidden="true"
+        alt={alt}
+        aria-hidden={alt === "" ? "true" : undefined}
         className={cn("h-full w-full object-cover opacity-90", imgClassName)}
       />
       <div className={cn("absolute inset-0", scrim)} />

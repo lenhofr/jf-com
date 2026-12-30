@@ -48,7 +48,12 @@ const Home = () => (
     {/* Hero */}
     <section className="on-dark relative flex min-h-[470px] items-end overflow-hidden bg-charcoal-900 md:min-h-[540px]">
       {/* Portrait sits in the right half so it never fights the headline. */}
-      <HeroPhoto src={heroPortrait} className="w-[58%]" imgClassName="object-[50%_22%]" />
+      <HeroPhoto
+        src={heroPortrait}
+        alt="Jesse L. Foreman seated in a black blazer and turtleneck, against a dark gray background"
+        className="w-[58%]"
+        imgClassName="object-[50%_22%]"
+      />
       <div className="hero-hatch absolute inset-0" />
       <div className="site-container relative pb-14 pt-24 md:pb-[76px]">
         <div className="max-w-[760px]">
